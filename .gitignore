@@ -6,15 +6,16 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+*.xdv
 *Notes.bib
 *.toc
-# 随形式化源码交付的构建与审计证据
-!lean/verification/*.log
-# Lean 依赖与本机构建
-.lake/
-*.olean
-*.ilean
-*.trace
+
+# 本地研究资料
+/lean/
+/numerics/
+/AUTHOR_REVIEW.md
+/paper/build_frontier_figure.py
+
 # Python 环境及缓存
 __pycache__/
 .venv/

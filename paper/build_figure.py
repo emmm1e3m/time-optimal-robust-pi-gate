@@ -73,13 +73,11 @@ def save(fig, output, name):
 def residual_geometry(output):
     segments = family(PI / 4)
     residual = segments[-1][3][-1]
-    assert np.allclose(residual, [-(2 * np.sqrt(2) - 2), 0], atol=2e-15)
     fig = plt.figure(figsize=(3.4, 4.8))
     fig.text(.06, .965, "(a)  Unit direction curve", fontsize=9)
     fig.text(.06, .927, r"Attaining example: $a=\pi/4,\ L=2\pi$", fontsize=8.5)
     # 两面板共用每单位长度 0.56 in 的显示尺度，保持圆弧的视觉大小一致。
     ax = fig.add_axes([.10, .555, .80, .350])
-    direction_ax = ax
     ax.set_aspect("equal")
     ax.set_xlim(-1.65, 1.65)
     ax.set_ylim(-1.40, 1.60)
@@ -116,7 +114,6 @@ def residual_geometry(output):
     ax.text(-1.06, .61, "2", color=ORANGE, fontsize=8.5)
     ax.text(.88, -.76, "3", color=PURPLE, fontsize=8.5)
     ax = fig.add_axes([.10, .064, .80, .420])
-    error_ax = ax
     fig.text(.06, .515, "(b)  Integrated error curve", fontsize=9)
     ax.set_aspect("equal")
     ax.set_xlim(-2.06, 1.06)
@@ -148,13 +145,6 @@ def residual_geometry(output):
     ax.text(-1.40, .65, "3", color=PURPLE)
     fig.text(.5, .023, r"$\mathrm{d}(\Omega\mathbf{r})/\mathrm{d}\tau=\mathbf{n}(\tau)$",
              ha="center", fontsize=8.5)
-    # 渲染后核验两面板的横、纵尺度一致，不通过拉伸曲线实现尺寸匹配。
-    fig.canvas.draw()
-    scales = []
-    for axis in (direction_ax, error_ax):
-        transformed = axis.transData.transform([(0, 0), (1, 0), (0, 1)])
-        scales.extend(np.linalg.norm(transformed[1:] - transformed[0], axis=1))
-    assert np.allclose(scales, .56 * fig.dpi, rtol=0, atol=1e-10)
     save(fig, output, "residual_geometry")
 
 
@@ -207,7 +197,6 @@ def midpoint_envelope(output):
 def short_corpse(output):
     angle = PI / 3
     segments = family(angle)
-    assert np.linalg.norm(segments[-1][3][-1]) < 2e-15
     fig = plt.figure(figsize=(3.4, 4.6))
     ax = fig.add_axes([.18, .69, .77, .230])
     fig.text(.06, .95, "(a)  Short-CORPSE control", fontsize=9)

@@ -45,49 +45,53 @@ successive segments in both panels; arrows show the direction of traversal
 and dots mark the segment endpoints.}
 
 % 两种语言版本共用英文图注。
-% 图4替换现有同名宏；图5新增宏。两种语言共用英文 captions。
-\newcommand{\frontiercaption}{Exact speed--sensitivity frontier and its
-weak-noise application.
-(a) The minimum coefficient
-$\chi=\lim_{f\to0}(1-F_{\mathrm{avg}})/f^2$, with $f=\delta/\Omega$,
-for a full nominal $\pi$ gate at dimensionless duration $L=\Omega T$.
-The shaded region is excluded for every measurable transverse control
-satisfying $u_x^2+u_y^2\leq\Omega^2$.
-The boundary is attained by the same-axis three-segment family~\cite{kukita2024}, joining
-the ordinary $\pi$ pulse at $L=\pi$ to short-CORPSE~\cite{cummins2003}
-at $L=7\pi/3$.
-(b) Leading error budget divided by $s^2$ for zero-mean quasistatic detuning
-and drive-independent weak Markovian relaxation and pure dephasing:
-$\chi_{\min}(L)+\lambda L$, where
-$s^2=\operatorname{Var}(\delta)/\Omega^2$,
-$\lambda=\kappa/s^2$, and
-$\kappa=(\Gamma_1+\Gamma_\phi)/(3\Omega)$.
-The solid curve minimizes this budget over duration; the dashed and dotted
-curves use the two endpoint pulses.
-At $\lambda=1/(2\pi)$, the endpoints have equal budgets, while partial
-compensation with $L_{\mathrm{opt}}\simeq2.08\pi$ lowers the leading budget
-by $4.91\%$, the maximum relative reduction over $\lambda>0$
-compared with the better endpoint pulse at this order.
-(c) The corresponding optimal duration jumps at
-$\lambda_c\simeq0.176$. The gray dashed lines mark $\lambda_c$ and $L_c/\pi$.
-The two filled points at $\lambda_c$ represent
-the simultaneous global minima $L=\pi$ and $L=L_c\simeq2.047\pi$;
-no intermediate duration is optimal there.
-The optimizations in (b) and (c) concern the leading weak-noise budget.}
+\newcommand{\frontieronlycaption}{Time cost of detuning compensation for a full $\pi$ gate.
+At fixed duration $T$, the curve gives the minimum coefficient $\chi_{\min}$ of
+$(\delta/\Omega)^2$ in the average gate infidelity. At fixed sensitivity tolerance,
+the intersection with the curve gives the shortest gate meeting that tolerance.
+The same-axis three-segment pulses~\cite{kukita2024} attain the entire boundary,
+from the rectangular pulse at $T_\pi=\pi/\Omega$ to short-CORPSE~\cite{cummins2003}
+at $7T_\pi/3$. The shaded region is inaccessible to every transverse drive
+satisfying $u_x^2+u_y^2\leq\Omega^2$. The open circle marks the shortest gate
+with half the rectangular pulse's sensitivity, $T\simeq1.70T_\pi$.}
 
-\newcommand{\fullchannelcaption}{Finite-noise check of the leading-budget
-prescription along the sensitivity-minimizing three-segment family.
-The detuning is Gaussian with $s=\operatorname{std}(\delta)/\Omega=0.03$,
-and the drive-independent Markov rates are
-$\Gamma_1=0$ and $\Gamma_\phi/\Omega=3\lambda s^2$.
-The three panels use (a) $\lambda=0.025$,
+\newcommand{\optimaldurationcaption}{Optimal gate duration under detuning and dissipation.
+(a) The duration that minimizes the leading gate infidelity is plotted against
+the noise ratio $\lambda$. At $\lambda_c\simeq0.176$, the partially compensated
+pulse (diamond) and the rectangular pulse (square) are both optimal. Above
+$\lambda_c$, only the rectangular pulse is optimal.
+(b) At $\lambda_c$, the solid curve gives the minimum detuning sensitivity
+at each duration $L=\Omega T$. The dashed line gives the sensitivity
+required to match the total leading gate infidelity of the rectangular
+pulse. It meets the frontier at $L=\pi$ (square) and is tangent to it at
+$L_c\simeq2.047\pi$ (diamond).}
+
+\newcommand{\optimalbudgetcaption}{Leading error budgets for the optimal
+duration (solid), the rectangular $\pi$ pulse (dashed), and short-CORPSE
+(dotted), in units of the normalized detuning variance
+$s^2=\operatorname{Var}(\delta)/\Omega^2$. The horizontal axis gives the noise
+ratio $\lambda=(\Gamma_1+\Gamma_\phi)/(3\Omega s^2)$.
+At $\lambda_0=1/(2\pi)$ the two endpoint pulses have equal budgets.
+The marked partially compensated pulse, with $L_{\mathrm{opt}}\simeq2.08\pi$,
+reduces that budget by $4.91\%$. This is the largest relative reduction
+over $\lambda>0$ compared with the better endpoint pulse.}
+
+\newcommand{\fullchannelcaption}{Finite-noise check along the
+sensitivity-minimizing three-segment family. Detuning is Gaussian with
+$s=\operatorname{std}(\delta)/\Omega=0.03$, $\Gamma_1=0$, and
+$\Gamma_\phi/\Omega=3\lambda s^2$. The panels show (a) $\lambda=0.025$,
 (b) $\lambda=\lambda_c\simeq0.176$, and (c) $\lambda=0.22$.
-Solid curves and circles give the full average gate infidelity obtained
-from segmentwise Bloch-matrix exponentials and 32-point Gauss--Hermite quadrature;
-dashed curves give $s^2[\chi_{\min}(L)+\lambda L]$.
-Black diamonds show full-channel values computed directly at every
-duration selected by the leading budget; open squares mark the other
-endpoint pulses. The vertical ranges differ among the panels.
-In (b), the leading budgets at $L=\pi$ and $L=L_c$ are equal,
-whereas the full infidelity at $\pi$ is $0.234\%$ lower than that at
-$L_c$, resolving the degeneracy at this finite noise strength.}
+Solid curves and circles give full average gate infidelities obtained
+from segmentwise Bloch-matrix exponentials and 32-point Gauss--Hermite
+quadrature. Dashed curves give the leading budget
+$s^2[\chi_{\min}(L)+\lambda L]$. Black diamonds mark full-channel values
+at durations selected by the leading budget, and open squares mark the
+remaining endpoints. The vertical scales differ. Across the three
+scans, the largest discrepancy in full infidelity relative to the
+leading budget is approximately $2.65\%$. In (b) the leading budgets
+at $L=\pi$ and $L=L_c$ are equal. The full infidelity at $L=\pi$ is
+$0.234\%$ lower than at $L=L_c$.
+In a separate calculation at $\lambda_0=1/(2\pi)$, reoptimizing the
+duration within the same family reduces the full infidelity by a
+further fraction of $1.44\times10^{-5}$ relative to the pulse
+selected by the leading budget.}

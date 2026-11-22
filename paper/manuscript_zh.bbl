@@ -5,20 +5,6 @@
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Cummins and Jones(2000)]{cummins2000}
-H.~K. Cummins and J.~A. Jones.
-\newblock {Use of composite rotations to correct systematic errors in NMR
-  quantum computation}.
-\newblock \emph{New J. Phys.}, 2:\penalty0 6, 2000.
-\newblock \doi{10.1088/1367-2630/2/1/006}.
-
-\bibitem[Cummins et~al.(2003)Cummins, Llewellyn, and Jones]{cummins2003}
-H.~K. Cummins, G.~Llewellyn, and J.~A. Jones.
-\newblock {Tackling systematic errors in quantum logic gates with composite
-  rotations}.
-\newblock \emph{Phys. Rev. A}, 67:\penalty0 042308, 2003.
-\newblock \doi{10.1103/PhysRevA.67.042308}.
-
 \bibitem[Krantz et~al.(2019)Krantz, Kjaergaard, Yan, Orlando, Gustavsson, and
   Oliver]{krantz2019}
 P.~Krantz, M.~Kjaergaard, F.~Yan, T.~P. Orlando, S.~Gustavsson, and W.~D.
@@ -34,49 +20,19 @@ H.~Ball, W.~D. Oliver, and M.~J. Biercuk.
 \newblock \emph{npj Quantum Inf.}, 2:\penalty0 16033, 2016.
 \newblock \doi{10.1038/npjqi.2016.33}.
 
-\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
-  Johansson]{abad2022}
-T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
-\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
-  Dissipation}.
-\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
-\newblock \doi{10.1103/PhysRevLett.129.150504}.
+\bibitem[Cummins and Jones(2000)]{cummins2000}
+H.~K. Cummins and J.~A. Jones.
+\newblock {Use of composite rotations to correct systematic errors in NMR
+  quantum computation}.
+\newblock \emph{New J. Phys.}, 2:\penalty0 6, 2000.
+\newblock \doi{10.1088/1367-2630/2/1/006}.
 
-\bibitem[Poggi et~al.(2024)Poggi, De~Chiara, Campbell, and Kiely]{poggi2024}
-P.~M. Poggi, G.~De~Chiara, S.~Campbell, and A.~Kiely.
-\newblock {Universally Robust Quantum Control}.
-\newblock \emph{Phys. Rev. Lett.}, 132:\penalty0 193801, 2024.
-\newblock \doi{10.1103/PhysRevLett.132.193801}.
-
-\bibitem[Balada~Gaggioli(2026)]{balada2026}
-L.~Balada~Gaggioli.
-\newblock {Time-optimal robust quantum control for partially known errors},
-  2026.
-\newblock URL \url{https://arxiv.org/abs/2610.21596}.
-
-\bibitem[Cao et~al.(2024)Cao, Cui, Yung, and Wu]{cao2024}
-X.~Cao, J.~Cui, M.~H. Yung, and R.-B. Wu.
-\newblock {Robust Control of Single-Qubit Gates at the Quantum Speed Limit}.
-\newblock \emph{Phys. Rev. A}, 110:\penalty0 022603, 2024.
-\newblock \doi{10.1103/PhysRevA.110.022603}.
-
-\bibitem[Bataille et~al.(2026)Bataille, Nomura, and Endres]{bataille2026}
-E.~Bataille, G.~Nomura, and M.~Endres.
-\newblock {Detuning- and Stark-robust Rydberg gates}, 2026.
-\newblock URL \url{https://arxiv.org/abs/2608.27426}.
-
-\bibitem[Jeon and Cai(2026)]{jeon2026}
-M.~Jeon and Z.~Cai.
-\newblock {Noise-aware time-optimal quantum control}.
-\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (3):\penalty0 035020, 2026.
-\newblock \doi{10.1088/2058-9565/ae7750}.
-
-\bibitem[Van~Damme et~al.(2017)Van~Damme, Ansel, Glaser, and
-  Sugny]{vandamme2017}
-L.~Van~Damme, Q.~Ansel, S.~J. Glaser, and D.~Sugny.
-\newblock {Robust optimal control of two-level quantum systems}.
-\newblock \emph{Phys. Rev. A}, 95:\penalty0 063403, 2017.
-\newblock \doi{10.1103/PhysRevA.95.063403}.
+\bibitem[Cummins et~al.(2003)Cummins, Llewellyn, and Jones]{cummins2003}
+H.~K. Cummins, G.~Llewellyn, and J.~A. Jones.
+\newblock {Tackling systematic errors in quantum logic gates with composite
+  rotations}.
+\newblock \emph{Phys. Rev. A}, 67:\penalty0 042308, 2003.
+\newblock \doi{10.1103/PhysRevA.67.042308}.
 
 \bibitem[Kukita et~al.(2022)Kukita, Kiya, and Kondo]{kukita2022}
 S.~Kukita, H.~Kiya, and Y.~Kondo.
@@ -97,6 +53,31 @@ S.~Kukita, H.~Kiya, and Y.~Kondo.
 \newblock \emph{Phys. Scr.}, 99:\penalty0 115124, 2024.
 \newblock \doi{10.1088/1402-4896/ad8281}.
 
+\bibitem[Cao et~al.(2024)Cao, Cui, Yung, and Wu]{cao2024}
+X.~Cao, J.~Cui, M.~H. Yung, and R.-B. Wu.
+\newblock {Robust Control of Single-Qubit Gates at the Quantum Speed Limit}.
+\newblock \emph{Phys. Rev. A}, 110:\penalty0 022603, 2024.
+\newblock \doi{10.1103/PhysRevA.110.022603}.
+
+\bibitem[Balada~Gaggioli(2026)]{balada2026}
+L.~Balada~Gaggioli.
+\newblock {Time-optimal robust quantum control for partially known errors},
+  2026.
+\newblock URL \url{https://arxiv.org/abs/2610.21596}.
+
+\bibitem[Van~Damme et~al.(2017)Van~Damme, Ansel, Glaser, and
+  Sugny]{vandamme2017}
+L.~Van~Damme, Q.~Ansel, S.~J. Glaser, and D.~Sugny.
+\newblock {Robust optimal control of two-level quantum systems}.
+\newblock \emph{Phys. Rev. A}, 95:\penalty0 063403, 2017.
+\newblock \doi{10.1103/PhysRevA.95.063403}.
+
+\bibitem[Poggi et~al.(2024)Poggi, De~Chiara, Campbell, and Kiely]{poggi2024}
+P.~M. Poggi, G.~De~Chiara, S.~Campbell, and A.~Kiely.
+\newblock {Universally Robust Quantum Control}.
+\newblock \emph{Phys. Rev. Lett.}, 132:\penalty0 193801, 2024.
+\newblock \doi{10.1103/PhysRevLett.132.193801}.
+
 \bibitem[Zeng and Barnes(2018)]{zeng2018}
 J.~Zeng and E.~Barnes.
 \newblock {Fastest pulses that implement dynamically corrected single-qubit
@@ -111,12 +92,45 @@ J.~Zeng, C.~H. Yang, A.~S. Dzurak, and E.~Barnes.
 \newblock \emph{Phys. Rev. A}, 99:\penalty0 052321, 2019.
 \newblock \doi{10.1103/PhysRevA.99.052321}.
 
+\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
+  Johansson]{abad2022}
+T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
+\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
+  Dissipation}.
+\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
+\newblock \doi{10.1103/PhysRevLett.129.150504}.
+
+\bibitem[Bataille et~al.(2026)Bataille, Nomura, and Endres]{bataille2026}
+E.~Bataille, G.~Nomura, and M.~Endres.
+\newblock {Detuning- and Stark-robust Rydberg gates}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.27426}.
+
+\bibitem[Jeon and Cai(2026)]{jeon2026}
+M.~Jeon and Z.~Cai.
+\newblock {Noise-aware time-optimal quantum control}.
+\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (3):\penalty0 035020, 2026.
+\newblock \doi{10.1088/2058-9565/ae7750}.
+
 \bibitem[Piliouras et~al.(2026)Piliouras, Lucarelli, and Barnes]{piliouras2026}
 E.~Piliouras, D.~Lucarelli, and E.~Barnes.
 \newblock {An automated geometric space curve approach for designing
   dynamically corrected gates}.
 \newblock \emph{npj Quantum Inf.}, 12:\penalty0 46, 2026.
 \newblock \doi{10.1038/s41534-026-01190-6}.
+
+\bibitem[Bowdrey et~al.(2002)Bowdrey, Oi, Short, Banaszek, and
+  Jones]{bowdrey2002}
+M.~D. Bowdrey, D.~K.~L. Oi, A.~J. Short, K.~Banaszek, and J.~A. Jones.
+\newblock {Fidelity of single qubit maps}.
+\newblock \emph{Phys. Lett. A}, 294\penalty0 (5-6):\penalty0 258--260, 2002.
+\newblock \doi{10.1016/S0375-9601(02)00069-5}.
+
+\bibitem[Nielsen(2002)]{nielsen2002}
+M.~A. Nielsen.
+\newblock {A simple formula for the average gate fidelity of a quantum
+  dynamical operation}.
+\newblock \emph{Phys. Lett. A}, 303\penalty0 (4):\penalty0 249--252, 2002.
+\newblock \doi{10.1016/S0375-9601(02)01272-0}.
 
 \bibitem[Sigalotti and Chitour(2006)]{sigalotti2006}
 M.~Sigalotti and Y.~Chitour.
@@ -179,20 +193,6 @@ J.~M. Sullivan.
   editors, \emph{Discrete Differential Geometry}, volume~38 of
   \emph{Oberwolfach Seminars}, pages 137--161. Birkh\"auser, 2008.
 \newblock \doi{10.1007/978-3-7643-8621-4_7}.
-
-\bibitem[Bowdrey et~al.(2002)Bowdrey, Oi, Short, Banaszek, and
-  Jones]{bowdrey2002}
-M.~D. Bowdrey, D.~K.~L. Oi, A.~J. Short, K.~Banaszek, and J.~A. Jones.
-\newblock {Fidelity of single qubit maps}.
-\newblock \emph{Phys. Lett. A}, 294\penalty0 (5-6):\penalty0 258--260, 2002.
-\newblock \doi{10.1016/S0375-9601(02)00069-5}.
-
-\bibitem[Nielsen(2002)]{nielsen2002}
-M.~A. Nielsen.
-\newblock {A simple formula for the average gate fidelity of a quantum
-  dynamical operation}.
-\newblock \emph{Phys. Lett. A}, 303\penalty0 (4):\penalty0 249--252, 2002.
-\newblock \doi{10.1016/S0375-9601(02)01272-0}.
 
 \bibitem[Gorini et~al.(1976)Gorini, Kossakowski, and Sudarshan]{gorini1976}
 V.~Gorini, A.~Kossakowski, and E.~C.~G. Sudarshan.
