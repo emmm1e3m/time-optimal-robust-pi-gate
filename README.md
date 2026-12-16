@@ -8,17 +8,17 @@
 
 Under a bound on the total transverse drive amplitude, the paper gives the
 shortest duration of a full qubit π gate for each prescribed level of
-first-order detuning compensation. Halving the quadratic detuning coefficient
-of average gate infidelity takes at least 1.70 times the shortest resonant
-gate duration. Complete first-order cancellation takes 7/3 times that
-duration. The same bound determines how much compensation minimizes the
-leading gate error when weak, drive-independent dissipation competes with
-quasistatic detuning.
+first-order detuning compensation. The minimum time to halve the quadratic
+detuning coefficient of average gate infidelity is about 1.70 times the
+shortest resonant gate duration. The minimum time for complete first-order
+cancellation is 7/3 times that duration. The same bound determines how
+much compensation minimizes the leading gate error when weak,
+drive-independent dissipation competes with quasistatic detuning.
 
 ## Reproduce the manuscripts
 
-Use a TeX distribution with pdfLaTeX, XeLaTeX, BibTeX, natbib, Latin Modern
-and ctex. The IOP document class, bibliography style and seven PDF figures
+Use a TeX distribution with pdfLaTeX, XeLaTeX, BibTeX, natbib, Latin Modern,
+booktabs and ctex. The IOP document class, bibliography style and seven PDF figures
 are included. Run these commands from the repository root.
 
 ```sh

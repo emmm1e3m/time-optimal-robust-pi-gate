@@ -1,4 +1,4 @@
-\begin{thebibliography}{31}
+\begin{thebibliography}{37}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -33,6 +33,25 @@ H.~K. Cummins, G.~Llewellyn, and J.~A. Jones.
   rotations}.
 \newblock \emph{Phys. Rev. A}, 67:\penalty0 042308, 2003.
 \newblock \doi{10.1103/PhysRevA.67.042308}.
+
+\bibitem[Rakreungdet et~al.(2009)Rakreungdet, Lee, Lee, Mischuck, Montano, and
+  Jessen]{rakreungdet2009}
+W.~Rakreungdet, J.~H. Lee, K.~F. Lee, B.~E. Mischuck, E.~Montano, and P.~S.
+  Jessen.
+\newblock {Accurate microwave control and real-time diagnostics of neutral-atom
+  qubits}.
+\newblock \emph{Phys. Rev. A}, 79:\penalty0 022316, 2009.
+\newblock \doi{10.1103/PhysRevA.79.022316}.
+
+\bibitem[Huang et~al.(2026)Huang, Aggarwal, Zhu, Gaikwad, Niepce, Rommel,
+  Nylander, Osman, Bizn{\'a}rov{\'a}, Fadavi~Roudsari, Gu{\'e}rin, Paraoanu,
+  Frisk~Kockum, and Tancredi]{huang2026}
+T.~Huang, A.~Aggarwal, J.~Zhu, A.~Gaikwad, D.~Niepce, M.~Rommel, A.~Nylander,
+  A.~Osman, J.~Bizn{\'a}rov{\'a}, A.~Fadavi~Roudsari, S.~Gu{\'e}rin, G.~S.
+  Paraoanu, A.~Frisk~Kockum, and G.~Tancredi.
+\newblock {Optimal robust single-qubit gates in superconducting quantum
+  processors}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.24212}.
 
 \bibitem[Kukita et~al.(2022)Kukita, Kiya, and Kondo]{kukita2022}
 S.~Kukita, H.~Kiya, and Y.~Kondo.
@@ -92,14 +111,6 @@ J.~Zeng, C.~H. Yang, A.~S. Dzurak, and E.~Barnes.
 \newblock \emph{Phys. Rev. A}, 99:\penalty0 052321, 2019.
 \newblock \doi{10.1103/PhysRevA.99.052321}.
 
-\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
-  Johansson]{abad2022}
-T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
-\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
-  Dissipation}.
-\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
-\newblock \doi{10.1103/PhysRevLett.129.150504}.
-
 \bibitem[Bataille et~al.(2026)Bataille, Nomura, and Endres]{bataille2026}
 E.~Bataille, G.~Nomura, and M.~Endres.
 \newblock {Detuning- and Stark-robust Rydberg gates}, 2026.
@@ -110,6 +121,14 @@ M.~Jeon and Z.~Cai.
 \newblock {Noise-aware time-optimal quantum control}.
 \newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (3):\penalty0 035020, 2026.
 \newblock \doi{10.1088/2058-9565/ae7750}.
+
+\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
+  Johansson]{abad2022}
+T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
+\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
+  Dissipation}.
+\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
+\newblock \doi{10.1103/PhysRevLett.129.150504}.
 
 \bibitem[Piliouras et~al.(2026)Piliouras, Lucarelli, and Barnes]{piliouras2026}
 E.~Piliouras, D.~Lucarelli, and E.~Barnes.
@@ -131,6 +150,36 @@ M.~A. Nielsen.
   dynamical operation}.
 \newblock \emph{Phys. Lett. A}, 303\penalty0 (4):\penalty0 249--252, 2002.
 \newblock \doi{10.1016/S0375-9601(02)01272-0}.
+
+\bibitem[Levitt and Freeman(1979)]{levitt1979}
+M.~H. Levitt and R.~Freeman.
+\newblock {NMR population inversion using a composite pulse}.
+\newblock \emph{J. Magn. Reson.}, 33\penalty0 (2):\penalty0 473--476, 1979.
+\newblock \doi{10.1016/0022-2364(79)90265-8}.
+
+\bibitem[Jones(2004)]{jones2004}
+J.~A. Jones.
+\newblock {Nuclear Magnetic Resonance Quantum Computation}.
+\newblock In D.~Esteve, J.-M. Raimond, and J.~Dalibard, editors, \emph{Quantum
+  Entanglement and Information Processing}, volume~79 of \emph{Les Houches},
+  pages 357--400. Elsevier, 2004.
+\newblock \doi{10.1016/S0924-8099(03)80034-3}.
+
+\bibitem[Butts et~al.(2013)Butts, Kotru, Kinast, Radojevic, Timmons, and
+  Stoner]{butts2013}
+D.~L. Butts, K.~Kotru, J.~M. Kinast, A.~M. Radojevic, B.~P. Timmons, and R.~E.
+  Stoner.
+\newblock {Efficient broadband Raman pulses for large-area atom
+  interferometry}.
+\newblock \emph{J. Opt. Soc. Am. B}, 30\penalty0 (4):\penalty0 922--927, 2013.
+\newblock \doi{10.1364/JOSAB.30.000922}.
+
+\bibitem[Saywell et~al.(2018)Saywell, Kuprov, Goodwin, Carey, and
+  Freegarde]{saywell2018}
+J.~C. Saywell, I.~Kuprov, D.~Goodwin, M.~Carey, and T.~Freegarde.
+\newblock {Optimal control of mirror pulses for cold-atom interferometry}.
+\newblock \emph{Phys. Rev. A}, 98:\penalty0 023625, 2018.
+\newblock \doi{10.1103/PhysRevA.98.023625}.
 
 \bibitem[Sigalotti and Chitour(2006)]{sigalotti2006}
 M.~Sigalotti and Y.~Chitour.
