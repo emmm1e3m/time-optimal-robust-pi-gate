@@ -143,30 +143,32 @@ def plot_working_points(report, output):
 def plot_channel(report, output):
     fig, axes = plt.subplots(1, 3, figsize=(7.55, 3.10))
     fig.subplots_adjust(left=.083, right=.974, bottom=.194, top=.758, wspace=.36)
-    titles = [r"(a)  $\lambda=0.025$", r"(b)  $\lambda=\lambda_c\simeq0.176$", r"(c)  $\lambda=0.22$"]
-    scales = [((.025, .80), [.1, .3, .5, .7]), ((1.04, 1.30), [1.05, 1.15, 1.25]),
+    left, middle, right = report["rows"]
+    titles = [rf"(a)  $\lambda={left['lambda']:g}$",
+              rf"(b)  $\lambda=\lambda_c^{{\mathrm{{full}}}}\simeq{middle['lambda']:.4f}$",
+              rf"(c)  $\lambda={right['lambda']:g}$"]
+    scales = [((.025, .80), [.1, .3, .5, .7]), ((1.055, 1.205), [1.08, 1.12, 1.16, 1.20]),
               ((1.16, 1.51), [1.2, 1.3, 1.4, 1.5])]
     for ax, row, title, (limits, ticks) in zip(axes, report["rows"], titles, scales):
-        # 菱形的横坐标由主导阶选取，纵坐标与实线一样均取完整通道值。
-        values = {p["L_over_pi"]: 1000 * p["full_infidelity"] for p in row["values"] + row["markers"]}
+        # 将细化后的极小值插入曲线，菱形只标出三段族内达到最低值的时长。
+        values = {p["L_over_pi"]: 1000 * p["full_infidelity"] for p in row["values"] + row["candidates"]}
         duration, full = zip(*sorted(values.items()))
         ax.plot(duration, full, color=TEAL, lw=1.95, solid_capstyle="round")
-        selected = row["analytic_minimizer_L_over_pi"]
+        selected = row["full_minimizer_L_over_pi"]
         ax.plot(selected, [values[t] for t in selected], marker="D", ls="none",
                 color=INK, ms=6, mec="white", mew=.62, clip_on=False, zorder=5)
         ax.set(xlim=(.946, 2.39), ylim=limits, yticks=ticks, xlabel=DURATION)
         ax.set_xticks([1, 1.5, 2, 7 / 3], ["1", "1.5", "2", r"$7/3$"])
         ax.set_title(title, loc="left", fontsize=11.3, pad=7)
-    axes[0].text(2.31, .334, r"$2.30\,T_\pi$", ha="right", fontsize=11)
-    axes[1].text(1.67, 1.259, r"The error at $T_\pi$ is $0.234\%$" + "\n" + r"lower than at $2.047\,T_\pi$",
-                 fontsize=9.1, ha="center", va="center", linespacing=1.23,
-                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0})
-    axes[1].text(1.02, 1.061, r"$T_\pi$", fontsize=11)
-    axes[1].text(2.05, 1.061, r"$2.047\,T_\pi$", ha="center", fontsize=11)
+    partial = left["full_minimizer_L_over_pi"][0]
+    tied = middle["full_minimizer_L_over_pi"][1]
+    axes[0].text(2.31, .365, r"$%.3f\,T_\pi$" % partial, ha="right", fontsize=11)
+    axes[1].text(1.02, 1.065, r"$T_\pi$", fontsize=11)
+    axes[1].text(tied, 1.065, r"$%.3f\,T_\pi$" % tied, ha="center", fontsize=11)
     axes[2].text(1.13, 1.226, r"$T_\pi$", fontsize=11)
     axes[0].set_ylabel(r"Average gate infidelity ($10^{-3}$)")
     handles = [Line2D([], [], color=TEAL, lw=1.95, label="Full channel"),
-               Line2D([], [], color=INK, marker="D", ms=5.4, ls="none", label="Duration selected at leading order")]
+               Line2D([], [], color=INK, marker="D", ms=5.4, ls="none", label="Optimal duration")]
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.53, .98),
                frameon=False, ncol=2, handletextpad=.65, columnspacing=1.2)
     finish(fig, output, "frontier_full_channel")

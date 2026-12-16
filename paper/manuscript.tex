@@ -996,19 +996,21 @@ Thus $G$ has a unique global maximum,
 \end{figure}
 \FloatBarrier
 
-To test the durations selected at leading order, we considered Gaussian
-quasistatic detuning with $s=0.03$, $\Gamma_1=0$ and
-$\Gamma_\phi/\Omega=3\lambda s^2$. Figure~\ref{fig:fullchannel}
-shows the average gate infidelity computed from the full Bloch channel
-along the three-segment family at three noise ratios. Diamonds mark
-the durations that minimize the leading-order error. At the threshold
-in panel (b), the two candidates have equal leading-order errors.
-Including higher-order terms gives the rectangular pulse a $0.234\%$
-lower infidelity than the partially compensated pulse.
-At $\lambda_0=1/(2\pi)$, a separate full-channel
-calculation gives an average gate infidelity of $1.00\times10^{-3}$
-for the pulse minimizing the leading-order error, $4.64\%$ below
-the better endpoint.
+To examine how higher-order terms affect pulse selection, we computed
+the full Bloch channel for Gaussian quasistatic detuning with $s=0.03$,
+$\Gamma_1=0$ and $\Gamma_\phi/\Omega=3\lambda s^2$. At $\lambda_0$,
+the pulse selected at leading order has an average gate infidelity of
+$1.00\times10^{-3}$, $4.64\%$ below that of the better endpoint pulse.
+
+Figure~\ref{fig:fullchannel} shows how the average gate infidelity
+varies with duration within the three-segment family. As the relative
+cost of dissipation increases, the two minima exchange order and the
+optimal duration jumps from about $2.044T_\pi$ to $T_\pi$. The minima
+are equal at $\lambda_c^{\rm full}\simeq0.1754$, slightly below the
+leading-order threshold $\lambda_c\simeq0.1763$. Between these two
+thresholds, the leading-order theory selects a partially compensated
+pulse. Including higher-order terms changes the infidelity only
+slightly, yet makes the rectangular pulse optimal.
 
 \begin{center}
 \begin{minipage}{\linewidth}
