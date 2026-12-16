@@ -144,9 +144,9 @@ def plot_channel(report, output):
     fig, axes = plt.subplots(1, 3, figsize=(7.55, 3.10))
     fig.subplots_adjust(left=.083, right=.974, bottom=.194, top=.758, wspace=.36)
     left, middle, right = report["rows"]
-    titles = [rf"(a)  $\lambda={left['lambda']:g}$",
+    titles = [rf"(a)  $\lambda={left['lambda']:.4f}$",
               rf"(b)  $\lambda=\lambda_c^{{\mathrm{{full}}}}\simeq{middle['lambda']:.4f}$",
-              rf"(c)  $\lambda={right['lambda']:g}$"]
+              rf"(c)  $\lambda={right['lambda']:.4f}$"]
     scales = [((.025, .80), [.1, .3, .5, .7]), ((1.055, 1.205), [1.08, 1.12, 1.16, 1.20]),
               ((1.16, 1.51), [1.2, 1.3, 1.4, 1.5])]
     for ax, row, title, (limits, ticks) in zip(axes, report["rows"], titles, scales):
