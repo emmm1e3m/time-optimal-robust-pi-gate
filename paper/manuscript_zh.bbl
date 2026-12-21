@@ -1,4 +1,4 @@
-\begin{thebibliography}{37}
+\begin{thebibliography}{38}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -136,6 +136,12 @@ E.~Piliouras, D.~Lucarelli, and E.~Barnes.
   dynamically corrected gates}.
 \newblock \emph{npj Quantum Inf.}, 12:\penalty0 46, 2026.
 \newblock \doi{10.1038/s41534-026-01190-6}.
+
+\bibitem[Xue and Deng(2026)]{xue2026}
+H.~Xue and X.-H. Deng.
+\newblock {Robustness level sets for parametric quantum gate synthesis}.
+\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (4):\penalty0 04LT01, 2026.
+\newblock \doi{10.1088/2058-9565/aec190}.
 
 \bibitem[Bowdrey et~al.(2002)Bowdrey, Oi, Short, Banaszek, and
   Jones]{bowdrey2002}
