@@ -25,6 +25,8 @@
 \renewcommand{\tablename}{Table}
 \usepackage{etoolbox}
 \patchcmd{\abstract}{Abstract}{摘要}{}{}
+\newtheorem{lemma}{引理}
+\newtheorem{corollary}{推论}
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\nvec}{\mathbf n}
 \newcommand{\rvec}{\mathbf r}
@@ -39,7 +41,7 @@
 
 \articletype{Paper}
 
-\title{量子比特 \texorpdfstring{$\pi$}{π} 门一阶失谐补偿的时间代价}
+\title{固定时长下量子比特横向旋转的最小失谐灵敏度}
 \author{Tingyu Zhang$^1$ and Yan Cen$^{1,*}$}
 
 \affil{$^1$Department of Physics, Fudan University, Shanghai, China}
@@ -51,514 +53,535 @@
 \keywords{quantum optimal control, composite pulses, quasistatic detuning errors, quantum speed limits}
 
 \begin{abstract}
-量子计算与量子传感都需要在有限的相干时间内精确操控量子比特。补偿驱动频率与比特跃迁频率之间的偏差可能延长旋转时间，增加退相干损失。本文研究绕指定横向轴的完整 $\pi$ 门达到给定失谐补偿程度所需的最短时间。该门在交换两个计算基态时须保证任意叠加态的相对相位正确。在共振附近，平均门不保真度按归一化静态失谐展开的二次项系数表征门的灵敏度。在横向驱动总幅度受限的条件下，我们求得从最短共振门到一阶完全抵消之间每个时长下的最小灵敏度。设最短共振门的时长为 $T_\pi$，将其灵敏度减半所需的最短时间约为 $1.70T_\pi$。二次系数的下界在 $7T_\pi/3$ 处首次降为零，由此证明 short-CORPSE 脉冲以最短时间抵消了门演化算符对失谐的线性响应。即使允许任意调制驱动幅度和相位，这一区间内的最优脉冲仍全部属于已知的单轴三段脉冲族。我们还考虑与对称分布的准静态失谐相互独立的弱马尔可夫耗散。若耗散率不依赖于驱动，则随着耗散相对代价增大，使主导阶门误差最小的时长从约 $2.047T_\pi$ 跳至 $T_\pi$。
+即使在每个时长都采用最优波形，延长量子比特门的操作时间也可能使门对静态失谐更加敏感。本文研究绕指定横向轴旋转 $0<\theta\le\pi$ 的量子比特门，要求在共振时精确实现该门，允许相差一个全局相位。驱动幅度和相位可任意调制，合成幅度不超过 $\Omega$。我们求得每个可行时长 $T$ 下平均门不保真度在零失谐附近展开时 $(\delta/\Omega)^2$ 项系数的最小值，其中 $\delta$ 为静态失谐。对于 $\theta<\pi$，该最小值随时长增加而上升，在 $\Omega T=2\pi-\theta$ 时突然降回最快矩形脉冲的灵敏度。此时首次可以沿反向转过 $2\pi-\theta$，在相差一个全局相位的意义下实现同一个门。允许提前完成时，灵敏度的跳变消失，但要严格优于最快脉冲，时长仍须超过这一阈值。对于较短的演化，我们追加回程使标称演化闭合，对于较长的演化，我们将累积误差投影到时间中点的失谐方向上，由此分别建立误差下界。最小灵敏度在 short-CORPSE 复合脉冲的时长处首次降为零，此后保持为零。直至首次抵消时刻，定长最优脉冲均由沿目标轴的至多三个满幅常值段组成。
 \end{abstract}
 
 \section{引言}
+\label{sec:intro}
 
-一系列量子比特旋转中累积的误差会改变量子算法的输出概率，也可能降低量子传感的信号对比度。脉冲整形通过调制驱动脉冲的幅度和相位来抑制系统误差，但延长脉冲也会增加弛豫和纯退相干造成的损失。因此，满足给定误差容限所需的最短时间是稳健量子控制中的一个基本问题。
+即使关断驱动，量子比特仍可能继续积累相位误差。相对于门时长缓慢变化的频偏，在一次门操作内可近似为静态失谐~\cite{krantz2019,ball2016}。如果要求在指定时刻得到正确输出，脉冲结束后的等待也会影响该时刻的门误差。如果门一完成就能使用其输出，同一时刻只规定了完成操作的期限。这两种时间约束下，脉冲整形所能达到的性能极限不同。
 
-一类常见的控制误差来自驱动频率与量子比特跃迁频率之间的失谐~\cite{krantz2019,ball2016}。缓慢的频率漂移在一次门操作内表现为近似恒定的频偏，使旋转轴发生倾斜。复合脉冲通过改变驱动方向，使各段积累的失谐误差相互抵消~\cite{cummins2000,cummins2003}。Rakreungdet 等~\cite{rakreungdet2009} 在铯原子上扫描微波失谐，发现与矩形脉冲相比，标准 CORPSE 序列能在更宽的失谐范围内保持较高的布居反转概率。然而，在该装置通常的失谐分布下，较长序列引入的额外退相干抵消了大部分收益。
+比较等时长的门有助于辨别波形的作用。一项超导量子比特实验用交错随机基准测试比较了两种时长均为 $90$~ns 的 $X$ 门~\cite{huang2026}。在共振条件下，高斯脉冲的门保真度略高，而随着失谐增大，优化脉冲的门不保真度增长得更慢。要判断灵敏度还可以降低多少，需要一个适用于同一驱动约束下所有波形的下界。
 
-补偿所需的时长取决于目标操作。绕指定横向轴的完整 $\pi$ 旋转在交换两个计算基态时还须保证相对相位正确。相位误差不影响计算基态的转移概率，却可能降低叠加态的保真度。Huang 等~\cite{huang2026} 用交错随机基准测试比较了两种时长均为 $90$~ns 的超导量子比特 $X$ 门。共振时高斯脉冲的门保真度略高，但随着外加失谐增大，优化脉冲的门不保真度增长得更慢。要确定给定时长下可达到的最低失谐灵敏度，还需建立适用于同一驱动约束下全部波形的下界。
+复合旋转可以抵消演化算符对静态失谐的线性响应~\cite{cummins2000,cummins2003}。short-CORPSE 序列适用于不同的旋转角，在一类对称三脉冲序列中以最短时间实现抵消~\cite{kukita2022}。单轴驱动下的平面误差曲线构造也给出了这一时长随转角变化的关系~\cite{zeng2018}。最优控制研究考察了单轴旋转~\cite{ansel2021}，并将 short-CORPSE 确定为时间最优候选解~\cite{kukita2024}。对于 $\pi$ 旋转，数值优化得到的一阶抵消时间约为最快共振门时长的 $2.33$ 倍~\cite{cao2024}。这些结果尚未排除通过调制驱动轴更早实现一阶抵消，或在给定的较短时间内进一步减小残余误差的可能性。
 
-设横向驱动总幅度的上限为 $\Omega$。矩形脉冲以最短时间 $T_\pi=\pi/\Omega$ 实现共振 $\pi$ 门。short-CORPSE 脉冲在 $7T_\pi/3$ 内抵消一阶失谐响应~\cite{cummins2003}，并在一个对称三脉冲族内具有时间最优性~\cite{kukita2022}。已有最优控制研究考察了单轴驱动下的选择性旋转与稳健旋转~\cite{ansel2021}。Kukita 等~\cite{kukita2024} 将 short-CORPSE 确定为时间最优候选解，从他们计算一阶抵消条件时的积分还可读出同一脉冲族在较短时长下的残余响应。数值优化得到的一阶失谐稳健 $X$ 门时长约为 $2.33T_\pi$~\cite{cao2024}。稳健恒等操作~\cite{balada2026}和指定态的稳健反转~\cite{vandamme2017}所对应的时间界具有不同的目标约束。对于完整 $\pi$ 门，已有结果尚未排除通过调制驱动轴进一步缩短部分补偿或完全补偿所需时间的可能性。
+我们求解绕任意指定横向轴的完整旋转门在每个时长下的最低失谐灵敏度。灵敏度取为平均门不保真度按归一化失谐展开的二次项系数。在理想演化的随动坐标系中，驱动幅度限制了失谐方向的转速~\cite{zeng2019,poggi2024}。对于较短的门，仅追踪这一方向的终点会丢失部分旋转信息。追加一段已知的回程脉冲后，可以利用完整演化的相位约束来估计误差。对于较长的门，沿时间中点处的方向投影就足以给出锐界。两个下界都允许非平面轨迹，但在首次抵消之前及该时刻，取等要求驱动始终沿目标轴。
 
-对于静态失谐 $\delta$，我们以平均门不保真度在共振附近展开时 $(\delta/\Omega)^2$ 的系数衡量失谐灵敏度~\cite{poggi2024}。在理想门的随动坐标系中，失谐方向的时间积分给出一阶误差矢量，其模长的平方决定这一系数~\cite{zeng2018,zeng2019,poggi2024}。绕横向轴的 $\pi$ 旋转使失谐方向反转，而驱动幅度限制了这一方向的转速。将一阶误差矢量投影到门操作中点时刻的失谐方向上，即可得到对非平面轨迹同样成立的灵敏度下界。我们证明，在 $T_\pi$ 到 $7T_\pi/3$ 之间的每个时长，连接矩形脉冲与 short-CORPSE 的单轴三段脉冲族都能达到下界，且包含全部最优控制。
+对于 $90^\circ$ 门，直到最快门时长的三倍时，反向 $270^\circ$ 旋转才首次可行，最小灵敏度恰在此时跳降。要严格优于最快脉冲，还需要更多时间。这一区别也限制了固定时长、改变转角的参数化门族~\cite{xue2026} 所能达到的性能。当门时长可以自由选择时，同一下界还可用于权衡失谐补偿的收益与延长操作引入的额外耗散损失~\cite{abad2022,bataille2026,jeon2026}。
 
-这一下界还决定了弱耗散下的最优补偿程度。稳健性与门时长之间的权衡也见于 Rydberg 门设计~\cite{bataille2026}和脉冲波形与时长的联合优化~\cite{jeon2026}。对于速率不依赖于驱动的弱马尔可夫弛豫和纯退相干，主导阶耗散损失正比于门时长~\cite{abad2022}。计入准静态失谐后，我们发现两类噪声的相对强度存在一个临界值。此时，矩形脉冲与时长约为 $2.047T_\pi$ 的部分补偿脉冲具有相同的主导阶门误差，而所有中间时长的最小误差均更高。因此，随着耗散相对代价增大，最优时长从约 $2.047T_\pi$ 直接跳至 $T_\pi$。
-
-\section{控制模型与失谐补偿的时间代价}
+\section{固定时长下的最小失谐灵敏度}
 \label{sec:model}
 
-本节定义完整 $\pi$ 门的失谐灵敏度，给出它随门时长变化的下界，并用三种等时长脉冲说明布居反转与完整门对失谐补偿的要求有何不同。
+\subsection{控制约束与门保真度}
+\label{sec:controls}
 
-控制量为驱动的两个横向分量。相位变化仅改变此后的驱动哈密顿量，不施加额外的瞬时量子门。允许任意改变相位、降低幅度和关闭驱动，不引入独立的纵向控制。未知失谐 $\delta$ 在一次门操作期间保持不变，控制函数不依赖于它。取 $\hbar=1$，Pauli 矩阵的本征值为 $\pm1$，传播算符满足
+取 $\hbar=1$，记 Pauli 矩阵为 $\sigmavec=(\sigma_x,\sigma_y,\sigma_z)$。静态失谐 $\delta$ 下的演化算符满足
 \begin{equation}
- \begin{aligned}
- \dot U_\delta(t)&=-iH_\delta(t)U_\delta(t),\qquad U_\delta(0)=I,\\
- H_\delta(t)&=\frac{u_x(t)\sigma_x+u_y(t)\sigma_y+\delta\sigma_z}{2}.
- \end{aligned}
+ \dot U_\delta(\tau)=-\frac{i}{2}
+ \bigl[u_x(\tau)\sigma_x+u_y(\tau)\sigma_y+\delta\sigma_z\bigr]U_\delta(\tau),
+ \qquad U_\delta(0)=I.
  \label{eq:dynamics}
 \end{equation}
-实控制函数 $u=(u_x,u_y)$ 可测，两个分量共同满足幅度约束
+两个实控制分量均可测，不依赖未知失谐 $\delta$，合成幅度受同一峰值约束
 \begin{equation}
- u_x(t)^2+u_y(t)^2\le\Omega^2
- \quad\text{for almost every }t,
+ u_x(\tau)^2+u_y(\tau)^2\le\Omega^2
+ \quad\text{a.e. on }[0,T],\qquad \Omega>0.
  \label{eq:disk}
 \end{equation}
-其中 $\Omega>0$ 为给定的最大驱动幅度。
+改变相位只影响此后的驱动方向，不附加瞬时量子门。允许相位跳变、降低幅度和关断驱动，无独立纵向控制。
 
-令 $R_x(\theta)=\exp(-i\theta\sigma_x/2)$。零失谐时要求实现完整标称门
+选取指定的横向旋转轴为 $x$ 轴，共振时要求实现完整的目标门
 \begin{equation}
- U_0(T)=\pm R_x(\pi).
+ U_0(T)=\pm R_x(\theta),\qquad
+ R_x(\theta)=\exp(-i\theta\sigma_x/2),\qquad 0<\theta\le\pi .
  \label{eq:target}
 \end{equation}
-正负号表示忽略整体相位。算符恒等式固定了它对每个输入态的作用。
+这一条件固定了门对任意输入态的作用，包括叠加态各分量间的相对相位。正负号对应 $\mathrm{SU}(2)$ 中允许的全局相位。将两个控制轴同时绕 $z$ 轴旋转一个固定角度，幅度圆盘约束和失谐项不变，目标门与实际门受到相同的酉共轭，平均门保真度也不变。对于 $\pi$ 与 $2\pi$ 之间的转角，可反转旋转轴并取该角与 $2\pi$ 的差的绝对值。
 
-为给出一阶失谐残差的几何表示，令 $\sigmavec=(\sigma_x,\sigma_y,\sigma_z)$，并定义
+令 $L=\Omega T$，$t=\Omega\tau$，$U(t)=U_0(t/\Omega)$。以下用 $u(t)$ 表示无量纲时间下以 $\Omega$ 为单位的驱动。定义标称演化随动系中的失谐方向及其积分残差~\cite{zeng2018,zeng2019,piliouras2026}，
 \begin{equation}
- \begin{aligned}
- \nvec(t)\cdot\sigmavec&=U_0(t)^\dagger\sigma_zU_0(t),\\
- \rvec(t)&=\int_0^t\nvec(t')\,\dd t'.
- \end{aligned}
+ \nvec(t)\cdot\sigmavec=U(t)^\dagger\sigma_z U(t),\qquad
+ \Rvec=\int_0^L\nvec(t)\,\dd t.
  \label{eq:curve}
 \end{equation}
-在理想演化 $U_0(t)$ 的随动坐标系中，单位向量 $\nvec(t)$ 表示失谐方向，其时间积分 $\rvec(t)$ 给出几何稳健控制中的误差曲线~\cite{zeng2019,piliouras2026}。在 $U_0(t)$ 的相互作用绘景中，失谐微扰为 $\delta\,\nvec(t)\cdot\sigmavec/2$，对时间积分得到一阶响应
+记 $f=\delta/\Omega$，相互作用绘景中的微扰为 $f\nvec(t)\cdot\sigmavec/2$。积分得到相对演化算符
 \begin{equation}
- \left.\partial_\delta U_\delta(T)\right|_0
- =-\frac{i}{2}U_0(T)\,\rvec(T)\cdot\sigmavec.
+ V_f=U_0(T)^\dagger U_{\Omega f}(T)
+ =I-\frac{if}{2}\Rvec\cdot\sigmavec+O(f^2).
  \label{eq:variation}
 \end{equation}
-因此，$\rvec(T)$ 记录失谐在整个门操作中累积的一阶作用。积分中不同方向的贡献可以互相抵消，完全抵消等价于误差曲线回到起点，即 $\rvec(T)=0$。Xue 和 Deng~\cite{xue2026} 利用这一闭合条件，在保持脉冲时长不变的情况下改变旋转角，构造了一族对失谐稳健的 $R_x(\theta)$ 门。
-
-酉共轭保持 Pauli 内积，故 $|\nvec|=1$，误差曲线具有单位速率 $|\dot\rvec|=1$。令 $\mathbf a_0,\mathbf b_0,\nvec$ 为分别共轭 $\sigma_x,\sigma_y,\sigma_z$ 所得的正交单位向量。对式~\eqref{eq:curve} 求导，其中的对易子给出
+因此，$\Rvec=0$ 等价于演化算符对失谐的线性响应完全抵消。我们以对所有纯输入态均匀平均的门不保真度中 $f^2$ 的系数衡量波形的灵敏度~\cite{bowdrey2002,nielsen2002}，
 \begin{equation}
- \dot\nvec=u_x\mathbf b_0-u_y\mathbf a_0,\qquad
- |\dot\nvec|=\sqrt{u_x^2+u_y^2}\le\Omega
- \quad\text{a.e.}
- \label{eq:speed}
-\end{equation}
-用 $\ez$ 表示沿 $z$ 轴的单位向量，目标条件要求
-\begin{equation}
- \nvec(0)=\ez,\qquad \nvec(T)=-\ez.
- \label{eq:antipodes}
-\end{equation}
-从球面一点到其反极点至少要转过 $\pi$，而转动速度不超过 $\Omega$，因而 $\Omega T\ge\pi$。以最大幅度驱动的矩形脉冲达到这一最短标称门时长 $T_\pi=\pi/\Omega$。对于有界可测控制，$U_0$ 和 $\nvec$ 为 Lipschitz 连续函数，$\rvec\in W^{2,\infty}$，各微分恒等式几乎处处成立。误差曲线可以自交，其曲率也可以在控制切换处不连续。
-
-定义 $L=\Omega T$，并以 $\tau=\Omega t$ 缩放时间，仍用 $\nvec$ 表示缩放后的方向。无量纲残差为
-\begin{equation}
- \Rvec=\int_0^L\nvec(\tau)\,\dd\tau=\Omega\rvec(T).
- \label{eq:rescaled-error}
-\end{equation}
-
-对于固定的允许控制 $u$，记无量纲失谐为 $f=\delta/\Omega$，用 $F_{\rm avg}$ 表示对所有纯输入态均匀平均的门保真度~\cite{bowdrey2002,nielsen2002}。灵敏度 $\chi[u]$ 是平均门不保真度在小失谐展开中 $f^2$ 的系数。利用相对传播算符 $V_f$ 和无量纲残差 $\Rvec$，可写成
-\begin{equation}
- \begin{aligned}
- V_f&=U_0(T)^\dagger U_{\Omega f}(T),\\
- F_{\rm avg}[u;f]&=\frac{|\operatorname{Tr}V_f|^2+2}{6},\\
- \chi[u]&=\lim_{f\to0}\frac{1-F_{\rm avg}[u;f]}{f^2}
-          =\frac{|\Rvec|^2}{6}.
- \end{aligned}
+ F_{\rm avg}[u;f]=\frac{|\operatorname{Tr}V_f|^2+2}{6},\qquad
+ \chi[u]=\lim_{f\to0}\frac{1-F_{\rm avg}[u;f]}{f^2}=\frac{|\Rvec|^2}{6}.
  \label{eq:sensitivity}
 \end{equation}
-为得到最后一个等号，将 $V_f$ 写成 $wI-i\mathbf b\cdot\sigmavec$，其中 $w$ 和 $\mathbf b$ 分别为实数和实向量。式~\eqref{eq:variation} 给出 $\mathbf b=f\Rvec/2+O(f^2)$，而 $w^2+|\mathbf b|^2=1$ 给出 $1-F_{\rm avg}=2|\mathbf b|^2/3$。因此，固定时长下使残差最小的波形也使失谐灵敏度最低。文献~\cite{poggi2024} 用传播子保真度定义易感性 $\chi_U$，即 $1-|\operatorname{Tr}V_f|^2/4$ 中 $\delta^2$ 的系数，两种约定满足 $\chi=2\Omega^2\chi_U/3$。
+事实上，将 $V_f$ 写成 $wI-i\mathbf b\cdot\sigmavec$，实数 $w$ 和实向量 $\mathbf b$ 满足 $w^2+|\mathbf b|^2=1$ 和 $\mathbf b=f\Rvec/2+O(f^2)$，故 $1-F_{\rm avg}=2|\mathbf b|^2/3$。文献~\cite{poggi2024} 采用演化算符保真度，以 $1-|\operatorname{Tr}V_f|^2/4$ 中 $\delta^2$ 的系数定义 $\chi_U$，两种约定满足 $\chi=2\Omega^2\chi_U/3$。
 
-\begin{theorem}[最小失谐残差]
+\subsection{同一个门的两个演化终点}
+\label{sec:endpoints}
+
+除 $\theta=\pi$ 外，式~\eqref{eq:target} 中两个终点首次可达的时间不同。将 $U=wI-i\mathbf b\cdot\sigmavec$ 表示成四维单位向量 $(w,\mathbf b)$。乘以酉矩阵保持这一表示的欧氏范数，故轨道在单位三维球面上的速率为 $|u|/2\le1/2$。记
+\begin{equation}
+ h=\theta/2,\qquad S=\sin h,\qquad D=2\pi-\theta .
+ \label{eq:angles}
+\end{equation}
+从 $I$ 到 $+R_x(\theta)$ 和 $-R_x(\theta)$ 的球距分别为 $h$ 和 $\pi-h$，相应最短时长为
+\begin{equation}
+ T_{\rm fast}=\theta/\Omega,\qquad T_{\rm rev}=D/\Omega,\qquad
+ T_{\rm fast}+T_{\rm rev}=2T_\pi,\quad T_\pi=\pi/\Omega .
+ \label{eq:thresholds}
+\end{equation}
+有符号转角分别为 $\theta$ 和 $-D$ 的矩形脉冲达到上述两个时长，其中 $R_x(-D)=-R_x(\theta)$。降低第一种脉冲的幅度即可实现任意 $L\ge\theta$ 的标称门。
+
+令 $\mathcal U_{\theta,L}$ 为恰在 $T=L/\Omega$ 时满足式~\eqref{eq:disk} 和式~\eqref{eq:target} 的控制集合。定义
+\begin{equation}
+ \chi_{\min}(\theta,L)=\inf_{u\in\mathcal U_{\theta,L}}\chi[u],
+ \qquad k=\arcsin(S/2),\qquad L_*=2\pi+\theta-4k .
+ \label{eq:optimum}
+\end{equation}
+
+\begin{theorem}[最小灵敏度与最优脉冲]
 \label{thm:gate}
-对每个固定的 $L\in[\pi,7\pi/3]$，在满足式~\eqref{eq:disk} 及完整标称门条件~\eqref{eq:target} 的全部控制中，
+对每个 $0<\theta\le\pi$ 和 $L\ge\theta$，下确界均可达到，且
 \begin{equation}
- \boxed{\min_u|\Rvec|=g(L),\qquad
- g(L)=4\cos\frac{L-\pi}{4}-2.}
- \label{eq:residual-minimum}
-\end{equation}
-除零测集上的改动外，全部取等控制均满足 $u_y=0$，且由 $u_x=+\Omega,-\Omega,+\Omega$ 三个相继的常值段或其整体负号构成，持续时间为
-\begin{equation}
- \frac{1}{\Omega}(a,2a+\pi,a),\qquad
- a=\frac{L-\pi}{4}.
- \label{eq:family-durations}
-\end{equation}
-在 $L=\pi$ 时，外侧两段的持续时间为零。
-\end{theorem}
-
-最小残差从 $L=\pi$ 时的 $2$ 降至 $L=7\pi/3$ 时的零。由式~\eqref{eq:sensitivity}，平均门不保真度中最小的失谐二次系数为
-
-\begin{equation}
- \boxed{\chi_{\min}(L)=\frac{g(L)^2}{6}
- =\frac16\left[4\cos\frac{L-\pi}{4}-2\right]^2.}
+ \boxed{\sqrt{6\chi_{\min}(\theta,L)}=
+ \begin{cases}
+  4\sin\bigl((L+\theta)/4\bigr)-2S,& \theta\le L<D,\\
+  4\sin\bigl((2\pi+\theta-L)/4\bigr)-2S,&D\le L\le L_*,\\
+  0,&L>L_* .
+ \end{cases}}
  \label{eq:main}
 \end{equation}
+在 $\theta\le L\le L_*$ 内，除零测集上的改动外，全部最优控制如表~\ref{tab:pulses} 所示。$\theta=\pi$ 时还允许将所有转角同时反号。若限定终点为 $+R_x(\theta)$，则第一支公式及其脉冲可延伸至 $L=D$。首次抵消一阶失谐响应的时间为 $T_*=L_*/\Omega$。
+\end{theorem}
+$L<D$ 和 $L\ge D$ 的证明分别见第~\ref{sec:short} 和第~\ref{sec:long} 小节。
 
-图~\ref{fig:sensitivity-frontier} 给出了灵敏度下界随归一化门时长 $T/T_\pi=L/\pi$ 的变化。对于给定的门时长，式~\eqref{eq:family-durations} 中的脉冲达到这一界。反之，若要求失谐灵敏度不超过给定值 $\chi_{\rm tol}\in[0,2/3]$，则水平线 $\chi=\chi_{\rm tol}$ 与曲线交点的横坐标给出满足该要求的最短归一化门时长。
+\begin{table}[!htb]
+\centering
+\caption{Optimal pulses up to the first cancellation at $L=L_*$. Here $L=\Omega T$ and $D=2\pi-\theta$. Each signed angle $\alpha$ specifies a drive of sign $\operatorname{sgn}\alpha$ along the target axis for $|\alpha|/\Omega$ at full amplitude. Omit zero angles. For $\theta=\pi$, use the second row or reverse all its angles and the endpoint sign.}
+\label{tab:pulses}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Duration & Parameter & Signed angles in time order & Endpoint\\
+\midrule
+$\theta\le L<D$ & $a=(L-\theta)/4$ & $(-a,\,\theta+2a,\,-a)$ & $+R_x(\theta)$\\
+$D\le L\le L_*$ & $a=(L-D)/4$ & $(a,\,-D-2a,\,a)$ & $-R_x(\theta)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+两行脉冲都属于文献~\cite{kukita2024} 研究的三段旋转。在该文附录 D 计算抵消条件的记号下，正的切换角为 $\Theta_{\rm SB}=(L+\theta_f)/4$。令残差为零之前，积分为 $4\sin\Theta_{\rm SB}-2\sin(\theta_f/2)$。取 $\theta_f=\theta$ 得到第一支。取 $\theta_f=D$ 并反转旋转轴，利用 $\sin((L+D)/4)=\sin((2\pi+\theta-L)/4)$ 得到第二支。定理~\ref{thm:gate} 在两路横向控制中求得全局最小值，事先不限制驱动轴、波形对称性或切换次数。
+
+最快脉冲的灵敏度为 $\chi_0=2S^2/3$。对于 $\theta<\pi$，第一支随 $L$ 严格递增。在 $D$ 处，反向矩形脉冲首次可行，最小值降回 $\chi_0$。左极限和跳幅为
+\begin{equation}
+ \chi_{\min}(\theta,D^-)=\frac{(4-2S)^2}{6},\qquad
+ \chi_{\min}(\theta,D^-)-\chi_{\min}(\theta,D)=\frac83(1-S).
+ \label{eq:jump}
+\end{equation}
+第二支随后严格递减至零。$\theta=\pi$ 时第一支为空，$T_*=7T_\pi/3$。在 $T_*$ 处取等的脉冲即 short-CORPSE~\cite{cummins2003}。
+
+图~\ref{fig:sensitivity-frontier}(a) 以 $X_{\pi/2}=R_x(\pi/2)$ 为例。时长为 $1.5T_\pi$ 时，正号终点仍然可达，最优转角为 $(-45^\circ,180^\circ,-45^\circ)$，灵敏度为 $(4-\sqrt2)^2/6\simeq1.11438$。反向 $270^\circ$ 方波使用相同的时间，灵敏度为 $1/3$。空心点标出定长最小值的左极限，对应的脉冲仍然可行，但已失去全局最优性。若允许提前完成，最快方波在 $0.5T_\pi$ 就已达到 $1/3$。图~\ref{fig:sensitivity-frontier}(b) 显示了两个矩形脉冲的时长差如何随 $\theta$ 增大而缩小。
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.84\linewidth]{detuning_frontier.pdf}
+\includegraphics[width=\linewidth]{detuning_frontier.pdf}
 \caption{\frontieronlycaption}
 \label{fig:sensitivity-frontier}
 \end{figure}
-
 \FloatBarrier
-在 $T=2T_\pi$、峰值驱动幅度为 $\Omega$ 时，完整门的最低失谐灵敏度为 $\chi_{\min}(2\pi)\simeq0.114$。在相同条件下，两种反转脉冲的灵敏度均为 $2/3$，但其门误差的二次项分别来自转移相位和布居。记转移振幅为 $S(f)=\langle1|U_{\Omega f}(T)|0\rangle$，转移概率为 $P=|S|^2$，相对于共振情形的转移相位偏差为 $\varphi=\arg[S(f)/S(0)]$。由 $S(f)/S(0)=\langle0|V_f|0\rangle=w-i b_z$，门误差可分解为
+
+\section{几何下界与最优脉冲}
+\label{sec:geometry}
+
+\subsection{失谐方向的端点约束}
+\label{sec:projection}
+
+曲线 $\int_0^t\nvec(s)\,\dd s$ 以单位速率运动，终点为 $\Rvec$。驱动幅度限制了其切向量的转速。将三个 Pauli 矩阵按式~\eqref{eq:curve} 作酉共轭，记所得正交单位标架为 $\mathbf a_0,\mathbf b_0,\nvec$。由标称哈密顿量与 Pauli 矩阵的对易关系得
 \begin{equation}
- \begin{aligned}
- 1-F_{\rm avg}&=\frac23\bigl(1-P+P\sin^2\varphi\bigr),\\
- 1-P&=b_x^2+b_y^2,\qquad P\sin^2\varphi=b_z^2 .
- \end{aligned}
- \label{eq:population-phase}
+ \nvec'=u_x\mathbf b_0-u_y\mathbf a_0,\qquad
+ |\nvec'|=|u|\le1,\qquad
+ \nvec(0)=\ez,\quad \nvec(L)=\ez\cos\theta+\mathbf e_y\sin\theta.
+ \label{eq:speed}
 \end{equation}
-相位项等于 $(\operatorname{Re}S)^2$，因此可连续延拓至 $S=0$。由 $\mathbf b=f\Rvec/2+O(f^2)$ 可知，布居项与相位项的二次系数分别由 $\Rvec$ 的横向分量和纵向分量决定。若允许转移态带有整体相位，则计算基态的一阶稳健反转只要求 $\Rvec$ 的横向分量为零，即 $1-P=O(f^4)$。完整门的一阶稳健性还要求 $\Rvec\cdot\ez=0$。
+对有界可测控制，演化算符与 $\nvec$ 均绝对连续，各微分恒等式几乎处处成立。单轴脉冲的误差曲线位于平面内，此时可用曲率约束求得长度的锐界~\cite{kim2013,zeng2018}。双轴驱动还允许非平面曲线，这类曲线也出现在曲率受限的空间可达性问题中~\cite{sussmann1995,bae2025,bae2026}。
 
-一种实现上述稳健反转的最短脉冲~\cite{vandamme2017} 依次绕 $x$ 轴旋转 $3\pi/2$、绕 $-x$ 轴旋转 $\pi/2$。对失谐方向积分得到 $\Rvec=-2\ez$。因此，布居误差为 $O(f^4)$，相位项的二次系数为 $1$，完整门灵敏度为 $\chi=2/3$。
+式~\eqref{eq:target} 的两个符号给出相同的 $\nvec(L)$，但整条路径 $\nvec(t)$ 唯一确定标称演化。若 $U_1$ 和 $U_2$ 产生相同的路径，则 $W=U_1U_2^\dagger$ 与 $\sigma_z$ 对易，因而是对角矩阵。两个横向哈密顿量的对角元均为零，故 $W'=-iH_1 W+iWH_2$ 的对角元也为零。由初值可得 $W=I$。这一横向提升的唯一性使我们能从取等轨道恢复控制。
 
-对于 Levitt 复合脉冲~\cite{levitt1979,jones2004}，布居项和相位项的二次系数恰好互换。冷原子拉曼实验观测到该脉冲提高了布居转移概率~\cite{butts2013}。在两能级模型中，这一增益伴随着转移相位随失谐的变化~\cite{saywell2018}。
-
-以 $(\theta)_j$ 表示绕 $j$ 轴标称转角为 $\theta$ 的矩形脉冲。将 Levitt 序列的三个驱动相位同时减去 $\pi/2$，使标称旋转轴与 $x$ 轴重合。按时间顺序，序列变为
+借鉴 Schur 比较定理证明中的切向投影方法~\cite{sullivan2008}，先将切向量投影到 $\vvec=\nvec(L/2)$ 上。单位向量间的球距 $d_S(\mathbf p,\mathbf q)=\arccos(\mathbf p\cdot\mathbf q)$ 不超过连接它们的路径长度。当 $\theta<L<D$ 时，$d_S(\nvec(t),\vvec)\le|t-L/2|<\pi$，故
 \begin{equation}
- (\pi/2)_x\,(\pi)_y\,(\pi/2)_x
- \quad\xrightarrow{\ \Delta\phi=-\pi/2\ }\quad
- (\pi/2)_{-y}\,(\pi)_x\,(\pi/2)_{-y}.
- \label{eq:levitt-sequence}
+ |\Rvec|\ge\vvec\cdot\Rvec
+ \ge\int_0^L\cos(t-L/2)\,\dd t=2\sin(L/2)>2S .
+ \label{eq:coarse}
 \end{equation}
-三段驱动连续相接，幅度均为 $\Omega$。调整后的传播子为 $QBQ$，其中
-\begin{equation}
- Q=e^{-i\pi(-\sigma_y+f\sigma_z)/4},\qquad
- B=e^{-i\pi(\sigma_x+f\sigma_z)/2}.
- \label{eq:levitt-propagators}
-\end{equation}
-展开至一阶得到 $V_f=I-if\sigma_y+O(f^2)$，故 $\Rvec=2\mathbf e_y$。由于 $Q$ 的生成元与 $\sigma_x$ 反对易，有 $Q\sigma_x Q=\sigma_x$，从而 $\operatorname{Tr}(\sigma_x QBQ)=\operatorname{Tr}(\sigma_x B)$。因此，在任意静态失谐下，该复合脉冲的平均门保真度与单独施加中间段 $B$ 时相同，其中 $B$ 为时长 $T_\pi$ 的矩形 $\pi$ 脉冲。由 $\operatorname{Tr}(\sigma_x U)=2i\,\operatorname{Im}S$ 可知，两者转移振幅的虚部相等。$B$ 的转移振幅为纯虚数，而对 $QBQ$ 直接作矩阵乘法可得 $\operatorname{Re}S=(1+\pi/4)f^2+O(f^4)$。相对于 $B$ 的布居转移增益为 $(\operatorname{Re}S)^2$，其最低阶为四阶。因此，完整门灵敏度 $\chi=2/3$ 全部来自布居误差 $1-P=f^2+O(f^4)$。
-
-在 $T=2T_\pi$ 时，达到下界的脉冲对应于 $a=\pi/4$，依次绕 $(x,-x,x)$ 轴旋转 $(\pi/4,3\pi/2,\pi/4)$。各段传播子均为对称矩阵，且首尾两段相同，故总传播子也为对称矩阵。此时 $S$ 为纯虚数，相位项恒为零。布居误差 $1-P$ 的二次项系数为 $3-2\sqrt2$，由此得到 $\chi_{\min}(2\pi)=(2\sqrt2-2)^2/6$。
-
-\section{几何下界的证明}
-\label{sec:midpoint}
-
-本节将一阶误差矢量投影到门操作中点的失谐方向上，仅用端点反极条件和速度约束证明定理~\ref{thm:gate} 的下界。
-
-每个允许的完整门都对应一条绝对连续的单位向量曲线 $\nvec$，其端点互为反极，速度不超过一。对它积分所得的误差曲线具有有界曲率~\cite{zeng2018,zeng2019,piliouras2026}。图~\ref{fig:geometry} 画出了 $T=2T_\pi$ 时取等脉冲对应的这两条曲线。积分曲线的端点位移给出残差。
+这已足以排除该区间内严格优于最快脉冲的波形。但当 $L$ 从左侧趋于 $D$ 时，上述下界趋于 $2S$，无法解释跳降。为获得锐界，我们利用完整终点 $+R_x(\theta)$ 和一段回程脉冲。图~\ref{fig:geometry} 展示了取等轨道上的两种投影方向。图 (a) 中，补上回程后，沿圆弧中点的方向投影就能给出闭合演化的下界。对于较长的门，在图 (b) 的时间中点投影中计入到两端的距离便足以得到锐界。
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.60\linewidth]{residual_geometry.pdf}
+\includegraphics[width=\linewidth]{residual_geometry.pdf}
 \caption{\residualgeometrycaption}
 \label{fig:geometry}
 \end{figure}
+\FloatBarrier
 
-对于平面误差曲线，回到起点而切向反向的三弧轨迹已用于可控性构造~\cite{sigalotti2006}，其最短长度为 $7\pi/3$~\cite{kim2013}。给定长度时，最小残差等于平面 Dubins 模型中起点至最近可达位置的距离，其中终朝向须与初朝向相反~\cite{cockayne1975,patsko2003}。两路横向控制还允许非平面曲线，空间最短路径与可达性问题中也存在额外的极值轨迹~\cite{sussmann1995,bae2025,bae2026,moser2022}。
+\subsection{短时段的回程构造}
+\label{sec:short}
 
-我们借鉴 Schur 比较定理证明中的切向投影方法~\cite{sullivan2008}，将向量残差的估计化为标量积分。曲线的每一半段既受自身端点约束，又必须在给定时间内到达中点。速度界由此限制了曲线与投影轴之间的最大夹角，给出切向投影的下界。对该下界积分即得残差下界。
-
-\begin{theorem}[端点反极的球面曲线]
-\label{thm:sphere}
-设 $d\ge2$ 且 $\pi\le L\le7\pi/3$。对于每条绝对连续曲线 $\nvec:[0,L]\to S^{d-1}$，若 $|\nvec'|\le1$ 几乎处处成立，且 $\nvec(L)=-\nvec(0)$，令 $\vvec=\nvec(L/2)$ 及 $\Rvec=\int_0^L\nvec(\tau)\,\dd\tau$，则
+考虑 $\theta\le L\le D$ 时的正号终点 $U(L)=+R_x(\theta)$。为估计残差，在原脉冲后追加绕 $x$ 轴转过 $-\theta$ 的满幅脉冲。延长后的演化历时 $P=L+\theta\le2\pi$，终点为 $+I$。回程中 $U(t)=R_x(P-t)$，故回程对残差的贡献为
 \begin{equation}
- |\Rvec|\ge\vvec\cdot\Rvec\ge g(L)\ge0.
- \label{eq:sphere-bound}
+ \mathbf B=\int_L^P\nvec(t)\,\dd t
+ =2S(\mathbf e_y\sin h+\ez\cos h).
+ \label{eq:return-pulse}
 \end{equation}
-对于所述区间内的每个 $L$ 和每个 $d\ge2$，该界均可达到。
-\end{theorem}
+此时完整的标称演化形成闭路，其残差 $\Rvec+\mathbf B$ 有如下下界。
 
-\begin{proof}[下界的证明]
-令 $c=L/2$，用 $d_S(\mathbf p,\mathbf q)=\arccos(\mathbf p\cdot\mathbf q)$ 表示球面测地距离。任一段曲线两端的距离不超过它的弧长，由速度界可得
+\begin{lemma}[标称演化的闭路界]
+\label{lem:loop}
+对任意满足 $U(P)=+I$ 和 $0<P\le2\pi$ 的可行驱动，有
 \begin{equation}
- d_S(\nvec(\tau_1),\nvec(\tau_2))\le|\tau_2-\tau_1|.
- \label{eq:lipschitz-sphere}
+ |\mathbf J|\ge 4\sin d,\qquad
+ \mathbf J=\int_0^P\nvec(t)\,\dd t,\qquad d=P/4.
+ \label{eq:loop}
 \end{equation}
-若 $\alpha=d_S(\vvec,\nvec(0))$，则反极的另一端点到 $\vvec$ 的距离为 $\pi-\alpha$。前后半段各有时长 $c$，所以这两个距离都不能超过 $c$。再结合角度属于 $[0,\pi]$，得到
+允许平移时间原点时，等号成立当且仅当 $\nvec$ 沿长为 $2d$ 的一段大圆弧以单位速率往返一次。此时 $\mathbf J=4\sin d\,\vvec$，其中 $\vvec$ 为弧的中点。
+\end{lemma}
+
+\begin{proof}[证明要点]
+将闭路等时分为两半，选取共同的方向 $\vvec$，使每半段在该方向上的投影积分至少为 $2\sin d$。附录~\ref{app:loop} 给出下文所用辅助积分的计算，并证明取等时两半段如何拼接。
+
+令 $|0\rangle$ 为 $\sigma_z$ 对应于本征值 $+1$ 的本征态。由 $U(P)=+I$，可将单位自旋量 $\psi=U^\dagger|0\rangle$ 周期延拓。利用速率上界和横向哈密顿量的对角元为零这一条件，得到
 \begin{equation}
- \max(0,\pi-c)\le\alpha\le\min(\pi,c).
- \label{eq:feasible-alpha}
+ \psi\psi^\dagger=\tfrac12(I+\nvec\cdot\sigmavec),\qquad
+ |\psi'|\le\tfrac12,\qquad \psi^\dagger\psi'=0.
+ \label{eq:loop-spinor}
+\end{equation}
+连续函数 $\operatorname{Im}\langle\psi(t),\psi(t+2d)\rangle$ 平移 $2d$ 后变号。取其一个零点及相隔半周期的时刻为切点，两处自旋量 $\psi_a,\psi_b$ 的内积为实数。二者在实单位三球面上的距离为 $\arccos\operatorname{Re}\langle\psi_a,\psi_b\rangle\le d\le\pi/2$，故内积非负。
+
+在 $\mathbb C^2$ 中取一组标准正交基，第一基向量沿 $\psi_a+\psi_b$，记其 Bloch 向量为 $\vvec$。由于两自旋量之和与差正交，它们在这组基下的第一分量相同，第二分量互为相反数。在任一半段上写 $\psi=(z_1,z_2)$，以 $0\le t\le2d$ 计时。单独将该半段按 $(z_1,z_2)(t+2d)=(z_1,-z_2)(t)$ 延拓。延拓在接点连续，并保持速率上界和水平条件 $\psi^\dagger\psi'=0$。延拓后，$t$ 与 $t+2d$ 两时刻自旋量的内积为实数 $|z_1|^2-|z_2|^2=\vvec\cdot\nvec(t)$，故它们在三球面上的距离恰为 $\nvec$ 相对 $\vvec$ 的极角 $r$。由此得到
+\begin{equation}
+ r(t)=d_S(\vvec,\nvec(t))\le d,\qquad
+ r(t+2d)=r(t),\qquad |r'|\le1,
+ \label{eq:loop-polar}
+\end{equation}
+其中导数界来自 $|\nvec'|\le1$。
+
+若该半段经过 $\vvec$，取 $r$ 的一个零点为周期起点。此时 $r(t)\le\min(t,2d-t)$，故 $\int_0^{2d}\cos r\,\dd t\ge2\sin d$。等号要求 $r$ 处处等于这个三角形函数。
+
+若该半段绕开 $\vvec$，则两个分量均非零。取绝对连续的实相位，写成 $z_1=\cos(r/2)e^{i\alpha}$ 和 $z_2=\sin(r/2)e^{i(\alpha+\varphi)}$。由水平条件和速率上界得
+\begin{equation}
+ 2\alpha'=-(1-\cos r)\varphi',\qquad
+ (r')^2+\sin^2 r\,(\varphi')^2\le1.
+ \label{eq:loop-speed}
+\end{equation}
+于是 $2|\alpha'|\le\tan(r/2)\le1$。由于 $z_1$ 在 $2d\le\pi$ 的时间内回到初值，相位变化量 $\Delta\alpha$ 只能为零。再利用 $z_2$ 的首尾反号，得到两条约束
+\begin{equation}
+ \int_0^{2d}(1-\cos r)\varphi'\,\dd t=0,\qquad
+ \Delta\varphi\in(2\mathbb Z+1)\pi.
+ \label{eq:loop-phases}
 \end{equation}
 
-将任一半段按从端点指向 $\vvec$ 的方向参数化，记为 $\mathbf m:[0,c]\to S^{d-1}$。前半段的初始距离为 $\beta=\alpha$，后半段反向参数化后为 $\beta=\pi-\alpha$。经过时间 $t$ 后，曲线到 $\vvec$ 的距离最多从 $\beta$ 增加到 $\beta+t$。同时，它还须在剩余时间 $c-t$ 内到达 $\vvec$，所以距离不能超过 $c-t$。球面上任意两点间的距离也不超过 $\pi$。合并这三个约束得到
+这两条约束使投影积分严格大于 $2\sin d$。记 $r$ 的最小值和最大值为 $r_-,r_+$，令 $\mu=\sin r_->0$，定义
 \begin{equation}
- d_S(\vvec,\mathbf m(t))\le\min\{\beta+t,c-t,\pi\}.
- \label{eq:envelope}
+ G(y)=\cos y-\cos r_+,\qquad
+ H(y)=
+ \begin{cases}
+  0,&0\le y<r_-,\\
+  \sqrt{1-\mu^2/\sin^2 y},&r_-\le y\le\pi/2.
+ \end{cases}
+ \label{eq:loop-weights}
 \end{equation}
-两个仿射上界相交于高度 $(c+\beta)/2$。由于余弦在 $[0,\pi]$ 上递减，距离的上界给出投影 $\vvec\cdot\mathbf m(t)$ 的下界，故半段投影积分至少为
+令 $\epsilon=\operatorname{sgn}(\Delta\varphi)$，将 $(|r'|,\sin r\,\varphi')$ 投影到单位向量 $(H(r),\epsilon\mu/\sin r)$ 上。由式~\eqref{eq:loop-speed} 得 $1\ge H(r)|r'|+\epsilon\mu\varphi'$。两边乘以 $G(r)\ge0$ 并积分，即得下式的第一个不等号，
 \begin{equation}
  \begin{aligned}
-  A(c,\beta)
-  &:=\int_0^c\cos\bigl(\min\{\beta+t,c-t,\pi\}\bigr)\,\dd t\\
-  &=\begin{cases}
-  2\sin\bigl((c+\beta)/2\bigr)-\sin\beta,
-        &c+\beta\le2\pi,\\[1mm]
-  2\pi-c-\beta-\sin\beta,
-        &c+\beta\ge2\pi.
-  \end{cases}
+ \int_0^{2d}G(r)\,\dd t
+ &\ge 2\int_{r_-}^{r_+}G(y)H(y)\,\dd y+\pi\mu G(0)\\
+ &>2\int_0^{r_+}G(y)\,\dd y.
  \end{aligned}
- \label{eq:A}
+ \label{eq:loop-comparison}
 \end{equation}
-图~\ref{fig:envelope} 给出了式~\eqref{eq:A} 两个分支对应的角度包络。当 $c+\beta>2\pi$ 时，距离上限 $\pi$ 使包络出现长度为 $c+\beta-2\pi$ 的平台。
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.60\linewidth]{midpoint_envelope.pdf}
-\caption{\midpointenvelopecaption}
-\label{fig:envelope}
-\end{figure}
-
-将两个半段的投影积分相加，得到
+对径向项，在周期内两个极值点之间的两段分别应用 $GH$ 的原函数，即知积分至少计入从 $r_-$ 到 $r_+$ 的一次往返。对角向项，由式~\eqref{eq:loop-phases} 有 $\int_0^{2d}G(r)\varphi'\,\dd t=G(0)\Delta\varphi$。第二个不等号严格成立，因为 $\int_0^{\pi/2}(1-H)\,\dd y=\pi\mu/2$，且在 $(0,r_-)$ 上有 $H=0$ 和 $G(y)<G(0)$。加回 $2d\cos r_+$，再利用正弦函数的凹性，得到
 \begin{equation}
- \vvec\cdot\Rvec\ge P(c,\alpha)
- :=A(c,\alpha)+A(c,\pi-\alpha).
- \label{eq:half-sum}
+ \int_0^{2d}\cos r\,\dd t
+ >2\sin r_++2(d-r_+)\cos r_+\ge2\sin d.
+ \label{eq:loop-strict}
 \end{equation}
-
-下面比较不同中点取向 $\alpha$ 所允许的最小投影。若前后两个半段的包络都没有平台，即 $c+\alpha\le2\pi$ 且 $c+\pi-\alpha\le2\pi$，两项都采用式~\eqref{eq:A} 的第一支。令
-\begin{equation}
- K=\sin\left(\frac c2+\frac\pi4\right),\qquad
- x=\cos\left(\frac\alpha2-\frac\pi4\right).
- \label{eq:projection-variables}
-\end{equation}
-此时 $1/2\le K\le1$、$1/\sqrt2\le x\le1$，且 $\sin\alpha=2x^2-1$。换元后，关于两段角度的三角表达式化为同一个二次多项式，
-\begin{equation}
- P(c,\alpha)=4Kx-4x^2+2.
- \label{eq:projection-polynomial}
-\end{equation}
-它与所需下界之差可分解为
-\begin{equation}
- P(c,\alpha)-(4K-2)=4(1-x)(1+x-K)\ge0.
- \label{eq:factor}
-\end{equation}
-第二个因子严格为正，故等号成立当且仅当 $\alpha=\pi/2$。当 $c\le\pi$ 时，每个可行的 $\alpha$ 都属于这一未截断情形。
-
-由于交换 $\alpha$ 和 $\pi-\alpha$ 只会交换前后两项，可取 $\alpha\le\pi/2$。此时只有初始距离较大的后半段可能被截断，出现平台的条件为 $c+\pi-\alpha>2\pi$。计入平台恰好消失的边界，得到区域
-\begin{equation}
- \pi\le c\le7\pi/6,\qquad 0\le\alpha\le c-\pi\le\pi/6.
- \label{eq:cap-region}
-\end{equation}
-将式~\eqref{eq:A} 的相应分支代入两项，得到
-\begin{equation}
- P(c,\alpha)=2\sin\frac{c+\alpha}{2}
-              +\pi-c+\alpha-2\sin\alpha.
- \label{eq:projection-cap}
-\end{equation}
-由于 $(c+\alpha)/2\in[\pi/2,2\pi/3]$ 且 $\cos\alpha\ge\sqrt3/2$，
-\begin{equation}
- \partial_\alpha P
- =\cos\frac{c+\alpha}{2}+1-2\cos\alpha
- \le1-\sqrt3<0.
- \label{eq:cap-monotonicity}
-\end{equation}
-因此，固定 $c$ 时，这一分支在 $\alpha=c-\pi$ 处取得最小值。此时平台恰好消失，可应用式~\eqref{eq:factor}。由于 $c-\pi\le\pi/6<\pi/2$，边界处的最小值严格大于 $4K-2$。
-
-结合两种情形可得
-\begin{equation}
- P(c,\alpha)\ge4\sin(c/2+\pi/4)-2=g(L),
- \label{eq:scalar-bound}
-\end{equation}
-且只有在 $\alpha=\pi/2$ 时取等。由于 $|\vvec|=1$ 且 $g(L)\ge0$，式~\eqref{eq:sphere-bound} 得证。
+将两半的投影相加得 $|\mathbf J|\ge\vvec\cdot\mathbf J\ge4\sin d$。取等要求两半段的极角都服从上述三角形函数，且垂直于 $\vvec$ 的分量在全程上的积分为零。
 \end{proof}
 
-从误差曲线的角度看，该定理约束了每条长度为 $L$、曲率不超过一且两端切向相反的单位速率曲线的端点位移。在 $L=7\pi/3$ 时，最小位移首次降至零。
+在 $P=2\pi$ 时，闭路引理要求返回 $+I$ 的演化满足 $|\mathbf J|\ge4$。满幅旋转 $2\pi$ 同样使 $\nvec$ 回到 $\ez$，但标称演化止于 $-I$，并有 $\mathbf J=0$。区分这两个标称终点是建立短时段下界的关键。
 
-\section{下界的可达性与全部等号情形}
-\label{sec:attainment}
-
-本节先构造达到下界的三段脉冲，其对应的平面曲线可嵌入任意 $d\ge2$ 维空间。随后从取等条件确定曲线的形状，并用完整标称门条件确定驱动轴。
-
-\FloatBarrier
-\subsection{达到边界的三段脉冲族}
-
-对于 $a=(L-\pi)/4\in[0,\pi/3]$，取 $u_y=0$ 及
+\begin{proof}[定理~\ref{thm:gate} 在 $\theta\le L<D$ 时的证明]
+追加回程后 $\mathbf J=\Rvec+\mathbf B$。由引理~\ref{lem:loop} 得
 \begin{equation}
- \frac{u_x}{\Omega}=q_a(\tau):=
- \begin{cases}
- +1,&0\le\tau<a,\\
- -1,&a\le\tau<3a+\pi,\\
- +1,&3a+\pi\le\tau\le4a+\pi.
+ |\Rvec|\ge|\mathbf J|-|\mathbf B|
+ \ge 4\sin\bigl((L+\theta)/4\bigr)-2S=:g_+(L).
+ \label{eq:short-bound}
+\end{equation}
+取表~\ref{tab:pulses} 第一行的脉冲，并将其适用范围延至 $L=D$。令 $a=(L-\theta)/4$，有符号转角 $(-a,\theta+2a,-a)$ 之和为 $\theta$。计入回程后，累计角 $\phi$ 在 $[-a,\theta+a]$ 上以单位速率往返一次。由 $n_z+i n_y=e^{i\phi}$ 可知，所经圆弧长为 $2d$，中点为 $\mathbf B/|\mathbf B|$。故式~\eqref{eq:short-bound} 的两个不等号均取等。
+
+反过来，由 $|\mathbf J|\ge4\sin d\ge4S>|\mathbf B|>0$，取等时弧中点 $\vvec$ 必为 $\mathbf B/|\mathbf B|$。回程经过 $\vvec$ 和 $\ez$，即使在 $P=2\pi$、弧的两端互为对跖点时，也确定了圆弧所在的平面。在这个 $yz$ 平面内，弧中点对应的角度为 $h$，整段弧的角度范围为 $[h-d,h+d]=[-a,\theta+a]$。回程已占去从 $\theta$ 降至 $0$ 的部分，故原路径只能从 $0$ 降至 $-a$，再升至 $\theta+a$，最后降至 $\theta$。由横向提升的唯一性，驱动几乎处处唯一。这就证明了式~\eqref{eq:main} 的第一支，并给出 $L=D$ 时正号终点的最小残差范数 $g_+(D)=4-2S$。当 $\theta=\pi$ 时，本论证只涉及 $L=D=\pi$，正号终点对应正向矩形脉冲。
+\end{proof}
+
+\subsection{较长时段的中点投影}
+\label{sec:long}
+
+\begin{proof}[定理~\ref{thm:gate} 在 $L\ge D$ 时的证明]
+先考虑 $D\le L\le L_*$。在这一时段内，仅用速率上界和两端失谐方向的夹角即可给出残差下界。
+令 $c=L/2$，$\vvec=\nvec(c)$，$m=D/2=\pi-h$。从时间中点向两端分别沿曲线行进，记
+$\nvec_1(s)=\nvec(c-s)$、$\nvec_2(s)=\nvec(c+s)$，其中 $0\le s\le c$。
+两端到 $\vvec$ 的球距 $\beta_j=d_S(\vvec,\nvec_j(c))$ 均不超过
+$M=\min\{c,\pi\}$。经由 $-\vvec$ 应用三角不等式，得到
+\begin{equation}
+ \theta=d_S(\nvec(0),\nvec(L))
+ \le(\pi-\beta_1)+(\pi-\beta_2),
+ \qquad \beta_1+\beta_2\le 2m.
+ \label{eq:long-angles}
+\end{equation}
+
+在任一半段上，经过时间 $s$，失谐方向从 $\vvec$ 出发走过的弧长至多为 $s$，
+还须在剩余时间 $c-s$ 内到达端点。因此
+\begin{equation}
+ d_S(\vvec,\nvec_j(s))\le\min\{s,c-s+\beta_j,\pi\}.
+ \label{eq:long-envelope}
+\end{equation}
+余弦在 $[0,\pi]$ 上递减，故这一半段对 $\vvec\cdot\Rvec$ 的贡献至少为 $A(c,\beta_j)$，其中
+\begin{equation}
+ A(c,\beta)=\int_0^c\cos\bigl(\min\{s,c-s+\beta,\pi\}\bigr)\,\dd s.
+ \label{eq:long-half}
+\end{equation}
+固定 $c$，在 $[0,M]$ 内增大 $\beta$ 时，角距离上界在 $s=c$ 附近严格增大，在其余各处也不会减小。
+因此 $A(c,\beta)$ 随 $\beta$ 严格递减。由于 $M\ge m$，只要 $\beta_1+\beta_2<2m$，
+就能增大一个或两个角度，直至两角之和为 $2m$，从而减小两个下界之和。
+这一步只比较标量下界，无需存在实际曲线实现增大后的角度。
+
+固定两角之和为 $2m$ 后，将它们写成 $m\pm x$，其中 $0\le x\le M-m$。
+附录~\ref{app:scalar} 的引理~\ref{lem:long-balance} 表明，两个下界之和随 $x$ 严格递增。
+即使式~\eqref{eq:long-envelope} 中较大角一侧的上界在 $\pi$ 处出现平台，这一单调性仍然成立。
+因此仅在 $\beta_1=\beta_2=m$ 时取得最小值。令
+\begin{equation}
+ q=\frac{2\pi+\theta-L}{4},\qquad
+ k\le q\le h,\qquad \frac{c+m}{2}=\pi-q<\pi.
+ \label{eq:long-q}
+\end{equation}
+将 $A(c,m)$ 的积分在 $s=(c+m)/2$ 处分开，得到
+\begin{equation}
+ |\Rvec|\ge\vvec\cdot\Rvec
+ \ge\sum_{j=1}^2 A(c,\beta_j)
+ \ge 2A(c,m)=4\sin q-2S=g_-(L).
+ \label{eq:long-bound}
+\end{equation}
+由 $\sin q\ge\sin k=S/2$ 可知，此下界非负。
+
+取表~\ref{tab:pulses} 第二行的脉冲，令 $a=(L-D)/4$。
+累积有符号转角 $\phi$ 从 $0$ 出发，在各段末端依次为 $a,-D-a,-D$，
+故 $U(L)=R_x(-D)=-R_x(\theta)$。
+由 $\nvec=(0,\sin\phi,\cos\phi)$ 和 $m+a=\pi-q$，逐段积分得到
+\begin{equation}
+ R_z+iR_y=\int_0^L e^{i\phi(t)}\,\dd t
+ =e^{-im}\bigl[4\sin(m+a)-2\sin m\bigr]
+ =e^{-im}g_-(L).
+ \label{eq:long-attainment}
+\end{equation}
+由于 $\phi(c)=-m$，该脉冲实现了 $\Rvec=g_-(L)\vvec$。
+
+反过来，若 $|\Rvec|=g_-(L)$，则式~\eqref{eq:long-bound} 的每一步都须取等，
+包括 $g_-(L)=0$ 的情形。两个端点到 $\vvec$ 的球距都须为 $m$。
+每一半段的投影与其逐点下界之差连续、非负且积分为零，因而恒为零。两半段的角距离由此确定为
+\begin{equation}
+ d_S(\vvec,\nvec_j(s))=\rho(s):=\min\{s,c+m-s\}.
+ \label{eq:long-radius}
+\end{equation}
+当 $s>0$ 时，$0<\rho(s)\le\pi-q<\pi$。于是可以写成
+$\nvec_j=\cos\rho\,\vvec+\sin\rho\,\mathbf w_j$，其中 $\mathbf w_j$ 是垂直于 $\vvec$ 的单位向量，
+在每个满足 $0<\varepsilon<c$ 的区间 $[\varepsilon,c]$ 上绝对连续。几乎处处有
+\begin{equation}
+ 1\ge|\nvec_j'|^2=(\rho')^2+\sin^2\rho\,|\mathbf w_j'|^2,
+ \qquad |\rho'|=1.
+ \label{eq:long-speed}
+\end{equation}
+角距离已按允许的最大速率变化，故每个 $\mathbf w_j$ 都是常向量。
+两端点的内积满足 $\cos\theta=\cos(2m)=\cos^2m+\sin^2m\,\mathbf w_1\cdot\mathbf w_2$，
+从而 $\mathbf w_1=-\mathbf w_2$，两半段位于同一大圆上。
+
+当 $\theta<\pi$ 时，两端点之和确定了 $\vvec=(\nvec(0)+\nvec(L))/(2\cos m)$，
+每个端点随即确定对应的 $\mathbf w_j$。因此取等曲线只能是上述脉冲生成的曲线。
+横向提升的唯一性进而几乎处处确定了控制。
+
+当 $\theta=\pi$ 时，两端点给出 $\mathbf w_1=\ez=-\mathbf w_2$，
+但 $\vvec$ 可以是任意垂直于 $\ez$ 的单位向量。沿轴 $\mathbf p=\ez\times\vvec$
+施加相同的有符号转角，得到 $\nvec(t)=\cos\phi(t)\,\ez-\sin\phi(t)\,\vvec$。
+由 $\phi(c\mp s)=-\pi/2\pm\rho(s)$ 可知，这正是所需的曲线。
+其唯一的横向提升满足 $U(L)=i\mathbf p\cdot\sigmavec$。
+完整门条件 $U(L)=\pm R_x(\pi)$ 要求 $\mathbf p=\pm\mathbf e_x$。
+因此最优脉冲只有表中的脉冲及其整体反号。
+
+最小残差从 $L=D$ 时的 $2S$ 严格递减至 $L=L_*$ 时的零。
+结合更短可行时长上的正下界，可知最早在 $L_*$ 实现一阶失谐抵消，
+此时 $a=h-k$，脉冲即为 short-CORPSE。
+若 $L>L_*$，将这样的脉冲 $u_*$ 沿时间轴拉伸 $b=L/L_*$ 倍，并按比例降低幅度，得到
+\begin{equation}
+ u_L(t)=b^{-1}u_*(t/b),\qquad U_L(t)=U_*(t/b),\qquad
+ \Rvec[u_L]=b\Rvec[u_*]=0.
+ \label{eq:long-stretch}
+\end{equation}
+标称门保持不变，式~\eqref{eq:main} 的最后一支得证。
+\end{proof}
+
+\section{时间预算与灵敏度容限}
+\label{sec:budget}
+
+\subsection{满足灵敏度容限的最短门时长}
+\label{sec:deadline}
+
+如果允许提前完成，且在门完成时评价保真度，则对于无量纲时间预算 $B\ge\theta$，在预算内对式~\eqref{eq:main} 取最小值得
+\begin{equation}
+ C_\theta(B)=\min_{\theta\le L\le B}\chi_{\min}(\theta,L)
+ =\begin{cases}
+ \chi_0,&\theta\le B\le D,\\
+ \chi_{\min}(\theta,B),&B>D .
  \end{cases}
- \label{eq:attaining-pulse}
+ \label{eq:budget}
 \end{equation}
-定义累积有符号转角
-\begin{equation}
- \phi(\tau)=\int_0^\tau q_a(\tau')\,\dd\tau'.
- \label{eq:signed-angle}
-\end{equation}
-它在各段末端依次取值 $a,-a-\pi,-\pi$。零失谐哈密顿量彼此对易，因此
-\begin{equation}
- U_0(T)=R_x(-\pi)=-R_x(\pi).
- \label{eq:attaining-gate}
-\end{equation}
-噪声方向为
-\begin{equation}
- \nvec(\tau)=(0,\sin\phi(\tau),\cos\phi(\tau)).
- \label{eq:attaining-tangent}
-\end{equation}
-对三个区间积分得到
-\begin{equation}
- \begin{aligned}
-  i\int_0^L e^{i\phi(\tau)}\,\dd\tau
-  &=2e^{ia}-2e^{-i(a+\pi)}+e^{-i\pi}-1\\
-  &=4\cos a-2=g(L).
- \end{aligned}
- \label{eq:attaining-error}
-\end{equation}
-文献~\cite{kukita2024} 附录 D 的式~(D2) 已给出这一三段族的积分。按该文记号，移位后的转角为 $\Theta=-\phi-\pi/2$，目标转角为 $\theta_f=\pi$，正的切换转角为 $\Theta_{\rm SB}=\pi/2+a$。其余弦积分 $4\sin\Theta_{\rm SB}-2\sin(\theta_f/2)$ 因此等于 $4\cos a-2$。
+在整个平台上，最快方波都达到最优值。在 $B=D$ 处反向方波也并列最优，$D<B<L_*$ 时用满预算才最优。若 $B\ge L_*$，则 $[L_*,B]$ 内的任一时长都可以实现一阶抵消。即使定长最小值有跳降，预算曲线仍然连续。
 
-式~\eqref{eq:attaining-error} 给出 $\Rvec=-g(L)\mathbf e_y$。又因 $\phi(L/2)=-\pi/2$，有 $\vvec=-\mathbf e_y$。投影界和范数界均取等。控制整体取负时只需将 $\phi$ 换成 $-\phi$，同样达到该界。
+因此，时长与灵敏度的 Pareto 前沿由最快点 $(\theta,\chi_0)$ 以及 $D<L\le L_*$ 上的点 $(L,\chi_{\min}(\theta,L))$ 组成。在这些点上，降低任一项都必须增大另一项。其余可行点都能在不增大另一项的前提下改善至少一项。
 
-在 $a=\pi/3$ 时，该脉冲族为 short-CORPSE，误差曲线闭合，如图~\ref{fig:attainment} 所示。在 $a=0$ 时，它退化为单个矩形 $\pi$ 脉冲。因此，已知稳健构造和最短标称门是同一个全局取等脉冲族的两个端点。
-
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.60\linewidth]{short_corpse_geometry.pdf}
-\caption{\shortcorpsecaption}
-\label{fig:attainment}
-\end{figure}
-
-\subsection{几何刚性与控制唯一性}
-
-假设 $|\Rvec|=g(L)$，则不等式链
+给定容限 $\chi[u]\le\varepsilon$，先检验最快脉冲。若它未达标，最早达标的时刻必在下降支上。反解得到
 \begin{equation}
- g(L)=|\Rvec|\ge\vvec\cdot\Rvec
- \ge P(c,\alpha)\ge g(L)
- \label{eq:equality-chain}
+ \Omega T_{\min}(\theta,\varepsilon)=
+ \begin{cases}
+  \theta,&\varepsilon\ge\chi_0,\\
+  2\pi+\theta-4\arcsin\!\left(\dfrac{\sqrt{6\varepsilon}+2S}{4}\right),
+      &0\le\varepsilon<\chi_0 .
+ \end{cases}
+ \label{eq:inverse}
 \end{equation}
-中的每一步都必须取等，包括零点 $g(L)=0$ 的情形。于是 $\alpha=\pi/2$。两个半段投影积分中的逐点差值连续且非负，其总积分为零，因此这些差值恒为零。现在将各半段按从中点指向端点的方向参数化。其到 $\vvec$ 的距离必为
-\begin{equation}
- \theta(\ell)=\min\{\ell,c+\pi/2-\ell\},\qquad 0\le\ell\le c.
- \label{eq:rigidity-angle}
-\end{equation}
-对 $\ell>0$，将半段曲线写成
-\begin{equation}
- \mathbf m(\ell)=\cos\theta(\ell)\,\vvec
-              +\sin\theta(\ell)\,\mathbf e(\ell),
- \label{eq:radial-decomposition}
-\end{equation}
-其中 $\mathbf e\perp\vvec$ 且 $|\mathbf e|=1$。由于 $0<\theta(\ell)\le c/2+\pi/4\le5\pi/6<\pi$，向量 $\mathbf e$ 在每个 $[\varepsilon,c]$ 上绝对连续。在该区间上几乎处处有
-\begin{equation}
- |\mathbf m'|^2=(\theta')^2
-       +\sin^2\theta\,|\mathbf e'|^2\le1.
- \label{eq:rigidity-speed}
-\end{equation}
-角距离已经以允许的最大速率变化，即 $|\theta'|=1$ 几乎处处成立。式~\eqref{eq:rigidity-speed} 因而要求 $\mathbf e'=0$ 几乎处处成立，故 $\mathbf e$ 为常向量。又因 $\theta(c)=\pi/2$，这两个常向量分别为 $\nvec(0)$ 和 $-\nvec(0)$。因此，两半曲线位于同一个大圆上，且形状恰好由式~\eqref{eq:attaining-pulse} 生成。在外侧两段消失的 $L=\pi$ 情形中，这一结论仍成立。
+当 $\theta<\pi$ 时，若 $\varepsilon$ 从下方趋近 $\chi_0$，则最短达标时间趋于 $T_{\rm rev}$，严格长于 $T_{\rm fast}$。以各自最快脉冲为基准，将灵敏度减半，$90^\circ$ 旋转和 $180^\circ$ 旋转所需的最短时间分别约为 $1.6750T_\pi$ 和 $1.6978T_\pi$。两个门的最快时长相差一倍，将各自的灵敏度减半所需的时间却只相差约 $0.023T_\pi$。
 
-完整量子门条件固定了剩余的平面取向。给定 $\vvec\perp\ez$，令 $\mathbf a=\ez\times\vvec$。固定轴演化
-\begin{equation}
- U_a(t)=\exp\left[-\frac{i}{2}\phi(\Omega t)
-                  \mathbf a\cdot\sigmavec\right]
- \label{eq:fixed-axis}
-\end{equation}
-给出方向 $\cos\phi\,\ez-\sin\phi\,\vvec$，它沿上述大圆运动，在时间中点到达 $\vvec$。若另一横向演化 $U_0$ 生成同一个 $\nvec$，则 $W=U_0U_a^\dagger$ 与 $\sigma_z$ 对易，因而在其本征基中为对角矩阵。另一方面，
-\begin{equation}
- \dot W=-iH_0W+iWH_a,
- \label{eq:lift-uniqueness}
-\end{equation}
-其中两个标称哈密顿量的对角元均为零。于是右端的对角元也均为零，而 $\dot W$ 为对角矩阵，因此 $\dot W=0$ 几乎处处成立。结合 $W(0)=I$，可得 $W=I$。最后，$U_a(T)=i\mathbf a\cdot\sigmavec$ 等于 $\pm R_x(\pi)$ 当且仅当 $\mathbf a=\pm\mathbf e_x$。故定理~\ref{thm:gate} 中的控制穷尽了全部取等情形。
+\subsection{不同转角共用同一门时长}
+\label{sec:family}
 
-由式~\eqref{eq:variation}，一阶失谐误差完全抵消，即 $\left.\partial_\delta U_\delta(T)\right|_{\delta=0}=0$，等价于 $\Rvec=0$。完整门条件~\eqref{eq:target} 给出 $L\ge\pi$，而在 $\pi\le L<7\pi/3$ 上有 $g(L)>0$。最小残差在 $L=7\pi/3$ 处首次降至零，因此完全抵消一阶失谐误差所需的最短时间为
+如果门库中的各个门共用同一时长，从图~\ref{fig:sensitivity-frontier}(b) 还可以读出能实现一阶抵消的转角范围。首次抵消时间随转角严格增加，因为
 \begin{equation}
- T_* = \frac{7\pi}{3\Omega}.
- \label{eq:robust-time}
+ \frac{\dd L_*}{\dd\theta}
+ =1-\frac{\cos(\theta/2)}{\sqrt{1-S^2/4}}>0
+ \qquad(0<\theta\le\pi).
+ \label{eq:angle-monotone}
 \end{equation}
-由取等条件可知，只有 $a=\pi/3$ 时的 short-CORPSE 脉冲能在此时长实现一阶抵消，三段持续时间为 $(\pi/3,5\pi/3,\pi/3)/\Omega$。
+当 $\theta\downarrow0$ 时，$T_*$ 趋于 $2T_\pi$。因此在 $T\le2T_\pi$ 时，所考察的非零转角均无法实现一阶抵消。要使全部转角都能实现一阶抵消，最短共用时长为 $7T_\pi/3$。$\pi$ 门至少需要这么长的时间，而较小转角的抵消脉冲均可拉伸至这一时长。
 
-\section{弱耗散下的最优补偿程度}
+在较短的共用时长下，如果要求波形随目标角度连续变化，还会遇到另一项限制。参数化门设计可以沿鲁棒性等值集改变目标门~\cite{xue2026}。我们对所有转角施加同一幅度上限，考察连续脉冲族能否逐角达到最低灵敏度。
+
+\begin{corollary}[连续扫角的灵敏度差距]
+\label{cor:sweep}
+固定 $\pi<L<2\pi$，令 $\theta_c=2\pi-L$。设一族满足幅度约束的脉冲均用满时长 $L/\Omega$，并在 $\theta_c$ 及其某个左邻域内逐角精确实现绕同一指定轴的标称门。若这族脉冲的灵敏度 $\chi_{\rm fam}(\theta)$ 在 $\theta_c$ 处左连续，则
+\begin{equation}
+ \chi_{\rm fam}(\theta_c)-\chi_{\min}(\theta_c,L)
+ \ge\frac83\bigl[1-\sin(\theta_c/2)\bigr]>0 .
+ \label{eq:sweep}
+\end{equation}
+该下界可以达到。
+\end{corollary}
+
+\begin{proof}
+固定 $L$ 后，$\theta<\theta_c$ 时适用式~\eqref{eq:main} 的第一支。对 $\chi_{\rm fam}(\theta)\ge\chi_{\min}(\theta,L)$ 取角度的左极限，得 $\chi_{\rm fam}(\theta_c)\ge[4-2\sin(\theta_c/2)]^2/6$。减去第二支在 $\theta_c$ 处的值即得所述下界。将表~\ref{tab:pulses} 第一行脉冲的切换时间连续延伸至 $\theta_c$ 即可取等。
+\end{proof}
+
+波形随目标转角在 $L^1[0,L]$ 中连续就是一个充分条件。对于两个归一化控制 $u,v$，由常数变易公式和酉性得
+\begin{equation}
+ \sup_{0\le t\le L}\|U_u(t)-U_v(t)\|_{\rm op}
+ \le \frac12\int_0^L|u(t)-v(t)|\,\dd t ,
+ \label{eq:sweep-continuity}
+\end{equation}
+其中 $U_u,U_v$ 为相应的标称演化算符。于是 $\nvec$、$\Rvec$ 和 $\chi$ 均随转角连续变化。在 $L=3\pi/2$ 时，从较小角度连续调至 $90^\circ$，灵敏度至少为 $(4-\sqrt2)^2/6$，改用反向方波则可达到 $1/3$。这里的连续性针对波形随目标角度的变化，与单个脉冲在时间上是否光滑是两个不同的条件。
+
+\section{弱耗散下的门时长选择}
 \label{sec:dissipation}
 
-本节确定准静态失谐与弱马尔可夫耗散共同作用时，使平均门不保真度主导项最小的失谐补偿程度。
-
-\FloatBarrier
-\subsection{固定时长下的最小主导阶门误差}
-
-设准静态失谐服从关于零对称的分布，且与马尔可夫弛豫和纯退相干相互独立。两种耗散速率均与驱动无关。系统演化满足标准 Lindblad 方程~\cite{gorini1976,lindblad1976}，
+量子比特同时经历弛豫和纯退相干时，值得多花多少时间补偿失谐？设这两类耗散均为马尔可夫过程，速率与驱动无关，且耗散与准静态失谐相互独立。用无量纲时间表示，主方程中的耗散项为~\cite{gorini1976,lindblad1976}
 \begin{equation}
- \dot\rho=-i[H_\delta,\rho]
- +\Gamma_1\mathcal D[\sigma_-]\rho
- +\frac{\Gamma_\phi}{2}\mathcal D[\sigma_z]\rho,
+ \left.\frac{\dd\rho}{\dd t}\right|_{\rm diss}
+ =\frac{\Gamma_1}{\Omega}\mathcal D[\sigma_-]\rho
+ +\frac{\Gamma_\phi}{2\Omega}\mathcal D[\sigma_z]\rho,
  \label{eq:lindblad}
 \end{equation}
-这里的耗散子及跃迁算符定义为
+其中 $\mathcal D[V]\rho=V\rho V^\dagger-\{V^\dagger V,\rho\}/2$，$\sigma_-=(\sigma_x-i\sigma_y)/2$。为使失谐和耗散引起的门误差同阶，固定 $\Omega$ 与 $\gamma_j$，取 $\delta=\eta\xi$、$\Gamma_j=\eta^2\gamma_j$（$j=1,\phi$），令 $\eta\to0^+$。设 $\xi$ 的分布关于零对称且四阶矩有限。定义
 \begin{equation}
- \begin{aligned}
- \mathcal D[A]\rho
-   &=A\rho A^\dagger-\frac12\{A^\dagger A,\rho\},\\
- \sigma_-&=\frac{\sigma_x-i\sigma_y}{2}.
- \end{aligned}
- \label{eq:dissipator}
-\end{equation}
-在此约定下，$\Gamma_\phi$ 为纯退相干速率，横向衰减速率为 $\Gamma_2=\Gamma_1/2+\Gamma_\phi$。对于这一开放系统动力学，$F_{\rm avg}$ 表示该量子通道相对于同一标称酉门的平均态保真度。
-
-先在 $\delta=0$ 时单独计算耗散贡献。Bloch 动力学齐次部分的阻尼矩阵为 $D=\operatorname{diag}(-\Gamma_2,-\Gamma_2,-\Gamma_1)$。令 $O_0(t)$ 表示理想 Bloch 旋转，$\Gamma=\Gamma_1+\Gamma_\phi$。在理想旋转参考系中，通道的齐次部分为
-\begin{equation}
- M=I+\int_0^T O_0(t)^{\mathsf T}D O_0(t)\,\dd t
-       +O((\Gamma T)^2).
- \label{eq:damping-expansion}
-\end{equation}
-对仿射 Bloch 通道 $\mathbf q\mapsto M\mathbf q+\mathbf c$，相对于恒等通道的平均门保真度为 $F_{\rm avg}=1/2+\operatorname{Tr}M/6$~\cite{bowdrey2002,nielsen2002}。由于输入 Bloch 向量的均值为零，平移项对平均保真度的贡献也为零。旋转共轭又不改变 $D$ 的迹，因此一阶迹修正为 $T\operatorname{Tr}D$，得到
-\begin{equation}
- 1-F_{\rm avg}
- =\frac{\Gamma_1+\Gamma_\phi}{3}T+O((\Gamma T)^2),
- \qquad\Gamma=\Gamma_1+\Gamma_\phi.
- \label{eq:weak-dissipation}
-\end{equation}
-
-
-这就是普适一阶保真度损失~\cite{abad2022}在单比特情形下的表达。
-
-现在把两类误差放在同一弱噪声尺度下比较。固定控制、有限时长和 $\gamma_j$，令
-\begin{equation}
- \delta=\eta\xi,\qquad
- \Gamma_j=\eta^2\gamma_j\quad(j=1,\phi),\qquad \eta\to0.
- \label{eq:weak-scaling}
-\end{equation}
-其中 $\xi$ 的分布对称且具有有限四阶矩。这样，失谐的二次贡献和耗散的一次贡献同为 $\eta^2$ 阶。定义
-\begin{equation}
- s^2=\frac{\operatorname{Var}(\delta)}{\Omega^2},
- \qquad
+ s^2=\frac{\operatorname{Var}(\delta)}{\Omega^2},\qquad
  \kappa=\frac{\Gamma_1+\Gamma_\phi}{3\Omega}.
  \label{eq:noise-parameters}
 \end{equation}
-在理想旋转参考系中，失谐生成元为反对称矩阵，阻尼矩阵为对称矩阵，故 $\delta\Gamma_j$ 型混合项在取迹时即消失。其余关于 $\delta$ 的奇次项由分布的对称性在平均时消去。剩余的失谐四次项、失谐二次项与耗散的混合项以及耗散二次项均从 $\eta^4$ 阶开始。结合式~\eqref{eq:sensitivity} 的静态误差展开和式~\eqref{eq:weak-dissipation}，得到
+准静态展宽已计入 $s^2$，故 $\Gamma_\phi$ 中不再计入这一贡献。
+
+在标称演化的随动参考系中，Bloch 映射的线性部分 $M(t)$ 满足
 \begin{equation}
- \mathbb E[1-F_{\rm avg}]
- =s^2\chi[u]+\kappa L+O(\eta^4).
+ \dot M=(fA+K)M,\qquad M(0)=I,\qquad
+ A(t)\mathbf w=\nvec(t)\times\mathbf w,
+ \label{eq:bloch-generator}
+\end{equation}
+其中 $f=\delta/\Omega$，$K(t)$ 由 $-\operatorname{diag}(\Gamma_2,\Gamma_2,\Gamma_1)/\Omega$ 经正交共轭得到，$\Gamma_2=\Gamma_1/2+\Gamma_\phi$。对输入态取平均后，平移项的贡献消失，相对于目标门的平均不保真度为 $1-F_{\rm avg}=(3-\operatorname{tr}M(L))/6$~\cite{bowdrey2002,nielsen2002}。由 $\operatorname{tr}K=-6\kappa$ 和 $\operatorname{tr}[A(t)A(v)]=-2\nvec(t)\cdot\nvec(v)$，$\operatorname{tr}M(L)$ 中的 $\eta^2$ 阶项之和为
+\begin{equation}
+ -6\kappa L+f^2\int_{0<v<t<L}
+ \operatorname{tr}[A(t)A(v)]\,\dd v\,\dd t
+ =-6\kappa L-f^2|\Rvec|^2 .
+ \label{eq:noise-trace}
+\end{equation}
+
+由于 $A$ 反对称且 $K$ 负半定，齐次传播矩阵具有压缩性。在任一固定的有界时长区间上，将积分方程迭代展开至含三个 $fA+K$ 因子的项，所得余项由 $C\eta^4(1+|\xi|^4)$ 控制。这是因为余项含有四个范数不超过 $C'(\eta|\xi|+\eta^2)$ 的因子和一个精确传播矩阵。已展开各项中关于 $\eta$ 的四阶及更高阶贡献也满足同样的界。对系综取平均后，$\xi$ 的奇次项消失，从而得到对波形和角度一致的展开
+\begin{equation}
+ \mathbb E[1-F_{\rm avg}]=s^2\chi[u]+\kappa L+O(\eta^4).
  \label{eq:combined-expansion}
 \end{equation}
-固定 $\Omega$ 和 $\gamma_j$ 时，上式的余项可对所有满足 $L\in[\pi,7\pi/3]$ 的允许控制一致估计。在理想旋转参考系中，共轭不改变生成元的范数，而反对称的失谐项与负半定阻尼使含噪声的齐次 Bloch 传播矩阵具有压缩性。将其积分方程展开至三阶，保留主导项及展开中出现的所有 $\xi$ 奇次项后，剩余误差由 $C\eta^4(1+\xi^4)$ 控制，其中 $C$ 与控制和该区间内的时长无关。分布对称性在平均时消去这些奇次项，有限四阶矩便给出上述一致余项。
+耗散项即普适一阶保真度损失在单比特情形下的表达~\cite{abad2022}。在比较短时与稳健 Rydberg 门时，也有将两类损失相加的处理~\cite{fromonteil2023}。
 
-在短时与稳健 Rydberg 门的比较中，也采用了主导阶相干与耗散损失相加的处理~\cite{fromonteil2023}。固定 $L\in[\pi,7\pi/3]$ 时，所有波形的耗散项相同，因此式~\eqref{eq:attaining-pulse} 中的三段脉冲也达到最小的主导阶门误差，
+下文仅优化式~\eqref{eq:combined-expansion} 的主导项。固定 $L$ 时，所有波形的耗散代价相同。当 $s^2,\kappa>0$ 时，由定理~\ref{thm:gate}，只需求下式的最小值
 \begin{equation}
- \boxed{\mathcal E_{\min}(L)=s^2\chi_{\min}(L)+\kappa L.}
- \label{eq:budget}
-\end{equation}
-
-\FloatBarrier
-\subsection{最优门时长与部分补偿的收益}
-
-对于 $\kappa>0$，只需在 $[\pi,L_*]$ 上最小化式~\eqref{eq:budget}，其中 $L_*=7\pi/3$。标称门要求 $L\ge\pi$，而当 $L>L_*$ 时，仅耗散项就已超过 short-CORPSE 的主导阶门误差 $\kappa L_*$。若准静态失谐方差 $\sigma_\delta^2=\operatorname{Var}(\delta)$ 非零，可用最大 Rabi 角频率和实测噪声参数求得相对耗散代价 $\lambda$ 及归一化误差 $J$，
-\begin{equation}
+ J(L)=\chi_{\min}(\theta,L)+\lambda L,\qquad
  \lambda=\frac{\kappa}{s^2}
-   =\frac{\Omega(\Gamma_1+\Gamma_\phi)}{3\sigma_\delta^2},
- \qquad J(L)=\frac{\mathcal E_{\min}(L)}{s^2}
-            =\chi_{\min}(L)+\lambda L.
+ =\frac{\Omega(\Gamma_1+\Gamma_\phi)}{3\operatorname{Var}(\delta)} .
  \label{eq:normalized-error}
 \end{equation}
-这里 $\Gamma_\phi$ 只计入马尔可夫纯退相干，准静态展宽已计入 $\sigma_\delta^2$。在以 $T/T_\pi$ 为横坐标、$\chi$ 为纵坐标的平面内，归一化误差相同的点位于斜率为 $-\pi\lambda$ 的直线上。将等误差直线从下方平移至与灵敏度曲线首次接触，接触点的横坐标即为最优时长与 $T_\pi$ 之比。
+在 $[D,L_*]$ 上，令 $q=(2\pi+\theta-L)/4$。以最快脉冲为基准，单位额外时长带来的灵敏度平均降幅和边际降幅分别为
+\begin{equation}
+ Q(L)=\frac{\chi_0-\chi_{\min}(\theta,L)}{L-\theta}\quad(L>\theta),
+ \qquad
+ p(L)=-\partial_L\chi_{\min}(\theta,L)=\frac{g_-(L)\cos q}{3},
+ \label{eq:noise-slopes}
+\end{equation}
+其中端点处从区间内取单侧导数。
 
-沿最优三段脉冲族改变总时长时，各段时长相应调整以保持标称门不变。在矩形脉冲端点附近，取 $L=\pi+h$，其中 $h>0$ 为小量。由式~\eqref{eq:main} 得 $\chi_{\min}(\pi+h)=2/3-h^2/12+O(h^4)$。当 $h$ 足够小时，新增的耗散损失 $\kappa h$ 超过二次增长的失谐收益，因此矩形脉冲是局部极小点。在完全补偿端点附近，取 $L=L_*-h$，当 $h\downarrow0$ 时有
+\begin{corollary}
+\label{cor:optimal-duration}
+当 $s^2,\kappa>0$ 时，方程 $Q(L)=p(L)$ 有唯一内点解 $L_c\in(D,L_*)$。令 $\lambda_c=p(L_c)$，则全部最优时长为
 \begin{equation}
- \chi_{\min}(L_*-h)=\frac{h^2}{8}+O(h^3),
- \label{eq:near-robust}
+ \operatorname*{arg\,min}_{L\ge\theta} J(L)=
+ \begin{cases}
+  \{L_\lambda\}, & 0<\lambda<\lambda_c,\\
+  \{\theta,L_c\}, & \lambda=\lambda_c,\\
+  \{\theta\}, & \lambda>\lambda_c,
+ \end{cases}
+ \label{eq:optimal-duration}
 \end{equation}
-因此
-\begin{equation}
- \mathcal E_{\min}(L_*-h)-\mathcal E_{\min}(L_*)
- =-\kappa h+\frac{s^2h^2}{8}+O(s^2h^3).
- \label{eq:compensation-cost}
-\end{equation}
-此时节省的耗散损失随 $h$ 线性增长，当 $h$ 足够小时便超过失谐代价。因此，只要耗散率为正，略微缩短脉冲就能得到比完全补偿更低的主导阶门误差。
+其中 $L_\lambda$ 是方程 $p(L)=\lambda$ 在 $(L_c,L_*)$ 内的唯一解，适用于 $0<\lambda<\lambda_c$。
+\end{corollary}
 
-在内部极小点处，延长门时带来的灵敏度改善与新增的耗散代价在一阶相抵。令 $a=(L-\pi)/4$，驻点条件为
+\begin{proof}
+由式~\eqref{eq:main}，在 $\theta<L<D$ 内的脉冲均劣于最快脉冲，在 $L>L_*$ 时的脉冲均劣于首次抵消脉冲。对 $D\le L\le L_*$ 且 $L>\theta$，有 $J(L)-J(\theta)=(L-\theta)[\lambda-Q(L)]$。为确定 $Q$ 的最大值，令 $z=\sin q$，$\Delta(L)=\chi_{\min}(\theta,L)+(L-\theta)p(L)-\chi_0$。求导得
 \begin{equation}
- J'(L)=\lambda-p(a)=0,\qquad
- p(a)=\frac23(2\cos a-1)\sin a .
- \label{eq:working-point}
+ p'(L)=\frac{4z^2-Sz-2}{6},\qquad
+ \Delta'(L)=(L-\theta)p'(L),\qquad
+ Q'(L)=\frac{\Delta(L)}{(L-\theta)^2}.
+ \label{eq:noise-derivatives}
 \end{equation}
-$p$ 从零增至 $a_m=\arccos[(1+\sqrt{33})/8]$ 处的最大值，再递减至 $p(\pi/3)=0$。只有在 $p$ 的递减分支上穿过 $\lambda$，才会使 $J'$ 由负变正。因此，全局极小点的候选只有矩形端点，以及方程 $p(a)=\lambda$ 有两个根时的较大根。当 $\lambda\to0^+$ 时，较大根趋于 $\pi/3$。在此处展开驻点条件，得到时长相对 $L_*$ 的缩短量 $h=4\lambda+O(\lambda^2)$。
+当 $z$ 从 $S$ 降至 $S/2$，$p'$ 从 $(3S^2-2)/6$ 严格降至 $-\cos^2 k/3$。因此 $p$ 或全程递减，或先增后减。当 $\theta<\pi$ 时，$\Delta(D)=(D-\theta)p(D)>0$。当 $\theta=\pi$ 时，$\Delta(D)=0$，随后 $\Delta$ 先递增。又因 $\Delta(L_*)=-\chi_0<0$，$\Delta$ 在区间内部恰有一个零点 $L_c$，位于 $p$ 的递减分支上。于是 $Q$ 仅在 $L_c$ 处取得最大值 $\lambda_c=Q(L_c)=p(L_c)$。
 
-在驻点处，归一化误差与矩形脉冲对应值之差为
-\begin{equation}
- \Delta(a)=\chi_{\min}(\pi+4a)+4a p(a)-\frac23.
- \label{eq:stationary-gap}
-\end{equation}
-由 $\Delta'(a)=4a p'(a)$，这一差值从 $\Delta(0)=0$ 先增后减，最终降至 $\Delta(\pi/3)=-2/3$。它在 $(a_m,\pi/3)$ 上的唯一零点 $a_c$ 满足
-\begin{equation}
- a_c(2\cos a_c-1)\sin a_c=\cos a_c(1-\cos a_c).
- \label{eq:budget-transition}
-\end{equation}
-对应的临界噪声比和时长为
-\begin{equation}
- \lambda_c=p(a_c)\simeq0.1763,\qquad
- L_c=\pi+4a_c\simeq2.047\pi .
- \label{eq:budget-critical}
-\end{equation}
-图~\ref{fig:optimal-duration}(a) 给出最优门时长随噪声比 $\lambda$ 的变化，(b) 比较临界噪声比 $\lambda_c$ 下的失谐灵敏度边界与等误差直线。当 $0<\lambda<\lambda_c$ 时，方程 $p(a)=\lambda$ 的较大根给出唯一的最优时长。随着 $\lambda$ 增大，最优时长沿部分补偿分支逐渐缩短。在 $\lambda_c$ 处，时长为 $L_c/\Omega$ 的部分补偿脉冲与时长为 $T_\pi$ 的矩形脉冲并列最优。超过 $\lambda_c$ 后，唯一的最优时长为 $T_\pi$。
+这就证明了式~\eqref{eq:optimal-duration} 的后两种情形。将 $\lambda$ 从 $\lambda_c$ 调低后，所有 $L<L_c$ 的时长均严格劣于 $L_c$。在 $[L_c,L_*]$ 上，$J'=\lambda-p$ 严格递增且由负变正，故 $L_\lambda$ 是唯一的全局最优时长。
+\end{proof}
 
-在临界点，经过矩形脉冲端点的等误差直线在 $L_c$ 处与灵敏度边界相切。对于 $\pi<L<L_c$，灵敏度边界位于直线上方。即使采用各时长的最佳波形，失谐误差的减少仍不足以抵偿新增的耗散损失，因此最优时长在切换时越过整个区间。选定 $L$ 后，令 $a=(L-\pi)/4$，依次沿 $(+x,-x,+x)$ 方向驱动，各段时长为 $(a,\pi+2a,a)/\Omega$。
+当 $0<\lambda<\lambda_c$ 时，表~\ref{tab:pulses} 中相应的部分补偿脉冲优于最快脉冲和所有实现一阶抵消的脉冲。在 $L_*$ 处略微缩短门时长，节省的耗散损失与缩短量成正比，而灵敏度仅随缩短量二次增长。
+
+对于 $X_{\pi/2}$，图~\ref{fig:optimal-duration}(a) 显示，随着 $\lambda$ 增至 $\lambda_c\simeq0.07072$，最优时长逐渐缩短至 $T_c=L_c/\Omega\simeq1.960T_\pi$。此时 $T_c$ 与 $0.5T_\pi$ 并列最优，超过阈值后仅 $0.5T_\pi$ 最优。在图~(b) 中，经过最快脉冲且保持 $J$ 不变的直线斜率为 $-\pi\lambda_c$，在 $T_c$ 处与灵敏度曲线相切。两时长之间的曲线严格位于直线上方。当 $\theta=\pi$ 时，定长最小灵敏度连续，最优时长仍会切换，此时 $(\lambda_c,T_c/T_\pi)\simeq(0.17626,2.047)$。
 
 \begin{figure}[!htb]
 \centering
@@ -566,92 +589,46 @@ $p$ 从零增至 $a_m=\arccos[(1+\sqrt{33})/8]$ 处的最大值，再递减至 $
 \caption{\optimaldurationcaption}
 \label{fig:optimal-duration}
 \end{figure}
-\FloatBarrier
 
-图~\ref{fig:optimal-budget} 比较了最优时长及两个端点时长下的归一化误差。记两个端点中较小的归一化误差为 $B(\lambda)$，优化门时长带来的相对降幅为 $G(\lambda)$，
-\begin{equation}
- \begin{aligned}
- B(\lambda)&=\min\left\{\frac23+\pi\lambda,L_*\lambda\right\},\\
- G(\lambda)&=1-\frac{\min_{\pi\le L\le L_*}J(L)}{B(\lambda)}.
- \end{aligned}
- \label{eq:relative-gain}
-\end{equation}
-两个端点的归一化误差在 $\lambda_0=1/(2\pi)$ 处相等，均为 $7/6$。对每个固定的内部时长，在 $\lambda_0$ 左侧，$B=L_*\lambda$ 且 $\chi_{\min}(L)>0$，所以 $J(L)/B(\lambda)$ 随 $\lambda$ 严格递减。在右侧，$B=2/3+\pi\lambda$、$L>\pi$ 且 $\chi_{\min}(L)<2/3$，所以这一比值严格递增。在 $\lambda_0$ 处，略微缩短完全补偿脉冲即可使误差低于两端点的共同值，故 $G(\lambda_0)>0$。对任一其他具有正收益的噪声比，其最优时长必在内部。同一时长在 $\lambda_0$ 处的 $J(L)/B(\lambda)$ 严格更低，因此在 $\lambda_0$ 优化时长后，所得收益也严格更大。$G$ 的唯一全局最大值及其对应的时长为
-\begin{equation}
- G(\lambda_0)\simeq4.91\%,\qquad
- L_{\rm opt}(\lambda_0)\simeq2.08\pi .
- \label{eq:maximum-gain}
-\end{equation}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=.72\linewidth]{optimal_budget.pdf}
-\caption{\optimalbudgetcaption}
-\label{fig:optimal-budget}
-\end{figure}
-\FloatBarrier
-
-为考察高阶项对脉冲选择的影响，我们计算了高斯准静态失谐下的完整 Bloch 通道，取 $s=0.03$、$\Gamma_1=0$ 和 $\Gamma_\phi/\Omega=3\lambda s^2$。在 $\lambda_0$ 处，采用主导阶理论选出的脉冲，平均门不保真度为 $1.00\times10^{-3}$，比两个端点脉冲中较优者低 $4.64\%$。
-
-图~\ref{fig:fullchannel} 展示了三段脉冲族的平均门不保真度随门时长的变化。随着耗散相对代价增大，矩形脉冲与部分补偿脉冲对应的两个极小值交换高低，最优门时长从约 $2.044T_\pi$ 跳至 $T_\pi$。两个极小值相等时的噪声比为 $\lambda_c^{\rm full}\simeq0.1754$，略低于主导阶理论给出的临界值 $\lambda_c\simeq0.1763$。在这两个临界值之间，主导阶理论选出的是部分补偿脉冲。高阶项对平均门不保真度的修正虽小，却使矩形脉冲成为最优选择。
-
-\begin{center}
-\begin{minipage}{\linewidth}
-\centering
-\includegraphics[width=\linewidth]{frontier_full_channel.pdf}
-\captionof{figure}{\fullchannelcaption}
-\label{fig:fullchannel}
-\end{minipage}
-\end{center}
+在 $\eta^2$ 阶，仅有失谐时，任意 $L\ge L_*$ 下实现一阶抵消的脉冲均最优。仅有耗散时，只有 $L=\theta$ 最优。两类噪声强度均为零时，所有可行脉冲并列。有限噪声下，高阶项可能改变切换阈值。
 
 \section{讨论}
 \label{sec:discussion}
 
-在第~\ref{sec:model} 节比较的三种等时长脉冲中，若只考察小失谐下的基态反转概率，两段脉冲表现最好。要看出它对叠加态的影响，可以在测量 $|0\rangle$ 到 $|1\rangle$ 的转移概率之外，再测量 $|{+}y\rangle$ 到 $|{-}y\rangle$ 的转移概率，其中 $|\pm y\rangle=(|0\rangle\pm i|1\rangle)/\sqrt2$。对于 Bloch 向量为 $\mathbf p$ 的纯输入态 $|\psi\rangle$，相对于理想输出的态不保真度为
+在脉冲标定中，$\chi[u]-\chi_{\min}(\theta,\Omega T)$ 可以衡量改进空间。对于标称精确的门，在时长与驱动峰值上限均不变时，这一差值就是调整波形能够实现的最大灵敏度降幅。实验上可分别制备六个 Pauli 本征态，将各输出态相对于理想输出态的不保真度取平均~\cite{bowdrey2002}。记外加失谐 $f=\delta/\Omega$ 下的平均值为 $E(f)$。校准共振门以后，在门操作期间施加大小相等、符号相反的频偏，拟合
 \begin{equation}
- 1-|\langle\psi|V_f|\psi\rangle|^2
- =|\mathbf b|^2-(\mathbf b\cdot\mathbf p)^2
- =\frac{f^2}{4}|\Rvec\times\mathbf p|^2+O(f^3).
- \label{eq:state-sensitivity}
+ \frac{E(f)+E(-f)}{2}-E(0)=\chi[u]f^2+O(f^4).
+ \label{eq:even-fit}
 \end{equation}
-表~\ref{tab:state-sensitivity} 给出了两项测量的预期结果。两段脉冲的残差沿 $z$ 轴，失谐的一阶作用只给转移后的基态附加整体相位，却改变了叠加态两个分量的相对相位。因而基态反转误差中消失的二次项在叠加态测量中重新出现。由式~\eqref{eq:population-phase} 可见，这一相位误差使两段脉冲的完整门灵敏度与 Levitt 脉冲相同，均约为最优三段脉冲的 $5.83$ 倍。
+若其他误差对拟合曲率的影响可忽略，便可将所得系数与酉演化模型的下界直接比较。该系数可以大于一，因为它在不保真度中还要乘以 $f^2$。
 
-\begin{table}[!htb]
-\centering
-\caption{Predicted coefficients of $f^2$ in the state infidelities for
-two input states, together with the gate sensitivity $\chi$, at
-$T=2T_\pi$ and peak drive amplitude $\Omega$. The arrows indicate
-the ideal state transfers.}
-\label{tab:state-sensitivity}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-Pulse & Residual $\Rvec$ & $|0\rangle\to|1\rangle$ &
-$|{+}y\rangle\to|{-}y\rangle$ & $\chi$ \\
-\midrule
-Two-segment inversion & $-2\ez$ & $0$ & $1$ & $2/3$ \\
-Levitt & $2\mathbf e_y$ & $1$ & $0$ & $2/3$ \\
-Optimal three-segment & $(2-2\sqrt2)\mathbf e_y$ & $3-2\sqrt2$ &
-$0$ & $(2\sqrt2-2)^2/6$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
+以 $T_\pi=100$~ns、在 $150$~ns 内完成绕 $x$ 轴的 $90^\circ$ 旋转为例。在相同峰值幅度下，转角为 $(-45^\circ,180^\circ,-45^\circ)$ 的三段脉冲依次用时 $25$、$100$ 和 $25$~ns，单段 $-270^\circ$ 脉冲则占满整个时间窗。两者实现同一标称门。记累积有符号转角为 $\phi(t)$，将 $\nvec(t)=(0,\sin\phi(t),\cos\phi(t))$ 对无量纲时间 $t$ 逐段积分，得到
+\begin{equation}
+ \Rvec=(0,r,r),\qquad
+ r=\begin{cases}
+  2\sqrt2-1,&(-45^\circ,180^\circ,-45^\circ),\\
+  -1,&-270^\circ .
+ \end{cases}
+ \label{eq:measurement}
+\end{equation}
+两者的灵敏度均为 $r^2/3$，前者为后者的 $9-4\sqrt2$ 倍。两种脉冲的线性响应符号相反，提供了更简便的判别方法。对于输入态 $|{+}x\rangle$，误差演化算符将 $\mathbf e_x$ 变为 $(1,fR_z,-fR_y)+O(f^2)$，再对这个向量施加标称旋转即得实际输出。按哈密顿量中失谐项为 $+\delta\sigma_z/2$ 的约定，不施加逆门，直接在末态测量 $Z=P_0-P_1$，得到
+\begin{equation}
+ \frac{Z(f)-Z(-f)}{2f}=R_z+O(f^2)=r+O(f^2).
+ \label{eq:odd-readout}
+\end{equation}
 
-要进一步确定给定波形的失谐灵敏度离下界还有多远，需测量平均门保真度。一种方法是分别制备三个 Pauli 算符的六个本征态，将六个输出态相对于各自理想输出的保真度取平均~\cite{bowdrey2002}。在共振处校准后，施加大小相等、符号相反的小失谐，拟合平均门不保真度的偶部。若其他误差对拟合曲率的影响可以忽略，$f^2$ 的系数就给出 $\chi[u]$。在固定幅度上限和 $T_\pi\le T\le7T_\pi/3$ 下，$\chi[u]-\chi_{\min}(\Omega T)$ 是通过调整波形所能实现的最大灵敏度降幅。
+再考虑第三种波形。施加 $50$~ns 的最快 $90^\circ$ 方波后，在相同失谐下等待 $100$~ns。绕 $z$ 轴的自由进动不改变 $Z$，但等待期间 $\Rvec$ 增加了 $\pi\mathbf e_y$。此时灵敏度为 $[1+(1+\pi)^2]/6\simeq3.02546$，而在最初 $50$~ns 结束时立即评价所得的灵敏度仅为 $1/3$。因此，仅测这一个输入态的 $Z(f)$ 无法区分这两种门灵敏度。全局下界也涵盖在门操作中任意位置插入等待的波形。
 
-实际能利用多少改进空间，取决于驱动波形的实现精度。对于 $T_\pi<T\le7T_\pi/3$，达到下界要求驱动方向瞬时反转两次。若驱动矢量的变化速率有界，换向过程中积累的失谐误差取决于具体波形，上述差值只能给出实际降幅的上限。即使换向足够快，若三段驱动均存在相同的相对幅度误差 $\epsilon$，共振时净转角的绝对值也会从 $\pi$ 变为 $(1+\epsilon)\pi$。因此，该脉冲族不能同时抵消共同的幅度误差。
+连续扫角时的性能差距与固定转角下的灵敏度跳降有相同的起因。对于共用同一时长、随角度连续变化的驱动族，$U(L)R_x(\theta)^\dagger$ 连续变化，却只能取 $\pm I$，因此在连通区间内符号恒定。当 $\pi<L<2\pi$ 且转角从下方增至 $\theta_c=2\pi-L$ 时，若要求逐角最优，标称演化的终点就必须在 $\theta_c$ 处从 $+R_x(\theta)$ 切换到 $-R_x(\theta)$。两条路径在共振时实现的门仅相差一个全局相位，可观测的差异来自路径对失谐的响应。
 
-在给定时长下优化波形，可以减少失谐引起的误差。若还允许改变门时长，便有可能进一步降低退相干损失。以铯原子实验~\cite{rakreungdet2009} 采用的标准 CORPSE 为例，在相同的 Rabi 频率下，将其换成 short-CORPSE 可将一阶补偿所需的时长从 $13T_\pi/3$ 缩短到 $7T_\pi/3$。若允许保留少量失谐响应，进一步缩短脉冲还能降低主导阶总门误差。在完全补偿附近，节省的耗散损失与缩短量成正比，而新增的失谐损失只按其平方增长。
-
-应当缩短到何种程度取决于实验目标。将矩形脉冲的失谐灵敏度减半所需的最短时间约为 $1.70T_\pi$。这一时长落在图~\ref{fig:optimal-duration}(a) 中跳变所跨过的区间内，因而对任意 $\lambda>0$ 都无法使主导阶门误差最小。反过来，若只比较矩形脉冲与 short-CORPSE 的门误差，又可能过早放弃补偿。在 $\lambda_0<\lambda<\lambda_c$ 时，矩形脉冲的主导阶误差已低于 short-CORPSE，部分补偿仍能使误差低于两者。接近 $\lambda_c$ 时，最优时长虽有跳变，最小误差却连续变化。此时可直接比较矩形脉冲与理论选出的部分补偿脉冲，以判断高阶效应是否改变了二者的优劣。
+额外的硬件约束可能减小实际可获得的改进。直至首次抵消时刻，若最优脉冲有三个非零段，驱动就须瞬时反向两次。若驱动矢量的变化速率有界，灵敏度下界依然成立，但可能无法达到。若各段存在共同的相对幅度误差，净转角 $\theta$ 或 $\theta-2\pi$ 也会发生相同比例的变化，因而这些脉冲不能同时抵消该误差。灵敏度下界描述的是标称精确的门对失谐的局部响应。在有限失谐下，高阶项可能改变不同脉冲的优劣顺序。
 
 \section{结论}
 \label{sec:conclusion}
 
-在横向驱动总幅度受限、幅度和相位可任意调制的条件下，我们求得了完整量子比特 $\pi$ 门的失谐灵敏度随门时长变化的精确下界。在 $T_\pi\le T\le7T_\pi/3$ 内，全部达到下界的控制均属于连接矩形脉冲与 short-CORPSE 的单轴三段脉冲族。short-CORPSE 以全局最短时间 $7T_\pi/3$ 完全抵消一阶失谐响应。
+对于转角 $0<\theta<\pi$ 的完整横向旋转，只有 $\Omega T>2\pi-\theta$ 时才可能严格改善最快矩形脉冲的失谐灵敏度。在到达该阈值之前，延长指定的门时长会使最低灵敏度上升，放宽完成期限则使可达到的最低灵敏度保持不变。达到阈值时，反向旋转首次可行，定长最小值随之跳降。对于 $\pi$ 旋转，两种方向从一开始就同时可行，跳降消失。
 
-在联合弱噪声极限下，若对称分布的准静态失谐与马尔可夫耗散相互独立，且耗散率不依赖于驱动，则在 $0<\lambda<\lambda_c$ 时，部分补偿使主导阶平均门不保真度最小。随着耗散相对代价增大，最优时长在 $\lambda_c\simeq0.1763$ 处从约 $2.047T_\pi$ 跳至 $T_\pi$。
+直至首次抵消时刻，除 $\pi$ 门的整体符号选择外，下界在每个时长都确定了最优脉冲。任意调制两路横向控制也无法优于这一单轴解。首个零点确立了 short-CORPSE 脉冲实现一阶失谐抵消的时间最优性。当准静态失谐的分布对称且四阶矩有限，弱马尔可夫耗散与失谐独立且速率不依赖驱动时，同一条灵敏度曲线还确定了使主导阶门误差最小的时长。随着耗散相对代价上升，最优选择从部分补偿门切换到最快门，即使对 $\pi$ 旋转也是如此。
 
 \ack{
 在准备本稿期间，作者使用 OpenAI GPT-6.2 Astra 辅助翻译和语言编辑。使用该工具后，作者审阅了相关内容，按需作出修改，并对本文的全部内容负责。
@@ -660,6 +637,104 @@ $0$ & $(2\sqrt2-2)^2/6$ \\
 \roles{
 \textbf{Tingyu Zhang：}研究实施、形式分析、论文初稿撰写。\textbf{Yan Cen：}论文审阅与修改、研究指导。
 }
+
+\appendix
+
+\section{标称闭路的积分估计与取等条件}
+\label{app:loop}
+
+下面补全引理~\ref{lem:loop} 的证明。先考虑式~\eqref{eq:loop-comparison} 中 $r_->0$ 的情形。令 $b=\cos r_-$，则 $1-b^2=\mu^2$。依次作代换 $x=\cos y$ 和 $x=b\sin w$，得到
+\begin{equation}
+ \begin{aligned}
+ \int_0^{\pi/2}H(y)\,\dd y
+ &=\int_0^b\frac{\sqrt{b^2-x^2}}{1-x^2}\,\dd x\\
+ &=\int_0^{\pi/2}\left(1-\frac{\mu^2}{1-b^2\sin^2w}\right)\dd w
+ =\frac{\pi}{2}(1-\mu).
+ \end{aligned}
+ \label{eq:loop-integral}
+\end{equation}
+最后一步以 $p=\tan w$ 将分式的积分化为 $\int_0^\infty\mu^2/(1+\mu^2p^2)\,\dd p=\pi\mu/2$。若 $b=0$，直接由 $H=0$ 得到同一结果。故式~\eqref{eq:loop-comparison} 中的角向项严格大于径向项所减少的部分，
+\begin{equation}
+ 2\int_0^{r_+}G(y)(1-H(y))\,\dd y
+ <2G(0)\int_0^{\pi/2}(1-H(y))\,\dd y=\pi\mu G(0).
+ \label{eq:loop-loss}
+\end{equation}
+仅在 $(0,r_-)$ 上比较即可保证不等号严格成立。
+
+现设式~\eqref{eq:loop} 取等。两半段的 $r$ 均为平移后的三角形函数，几乎处处满足 $|r'|=1$。在 $r>0$ 处，写 $\nvec=\vvec\cos r+\mathbf w\sin r$，其中 $\mathbf w$ 为垂直于 $\vvec$ 的单位向量，且局部绝对连续。由
+\begin{equation}
+ 1\ge|\nvec'|^2=(r')^2+\sin^2r\,|\mathbf w'|^2,
+ \label{eq:loop-radial}
+\end{equation}
+可知在 $r>0$ 的每个连通区间上 $\mathbf w$ 恒定。
+
+记两个切点的共同极角为 $r_0$。当 $r_0>0$ 时，两切点的 $z_1$ 相同、$z_2$ 反号，故垂直于 $\vvec$ 的分量方向相反。若 $r$ 在半段内部有零点，零点两侧的恒定方向因而恰好相反。当 $r_0=0$ 时，半段内部没有零点。记第 $i$ 个半段的峰值时刻为 $\tau_i\in[0,2d)$，峰处垂直于 $\vvec$ 的单位方向为 $\mathbf w_i$。两种情形均可用有符号角写成
+\begin{equation}
+ \rho_i(t)=d-|t-\tau_i|,\qquad
+ \nvec_i(t)=\vvec\cos\rho_i(t)+\mathbf w_i\sin\rho_i(t),
+ \quad 0\le t\le2d.
+ \label{eq:loop-signed}
+\end{equation}
+其中 $r=|\rho_i|$，且 $\rho_i(0)=-\rho_i(2d)=d-\tau_i$。以 $\tau_i$ 为界分段积分得
+\begin{equation}
+ \int_0^{2d}\mathbf w_i\sin\rho_i(t)\,\dd t
+ =2(\cos r_0-\cos d)\mathbf w_i.
+ \label{eq:loop-transverse}
+\end{equation}
+
+当 $r_0<d$ 时，右端系数为正。由于垂直于 $\vvec$ 的分量积分之和为零，必有 $\mathbf w_2=-\mathbf w_1$。由接点连续性得 $\sin(d-\tau_1)=\sin(d-\tau_2)$。正弦函数在 $[-d,d]$ 上单射，故 $\tau_1=\tau_2$。当 $r_0=d$ 时，右端系数为零，但两半的峰值时刻都是各自的起点。此时接点连续性直接给出 $-\mathbf w_1\sin d=\mathbf w_2\sin d$，故仍有 $\mathbf w_2=-\mathbf w_1$，也涵盖 $d=\pi/2$ 时两切点互为对跖点的情形。
+
+相对于 $\mathbf w_1$，两半段的有符号角因而分别为 $\rho_1$ 和 $-\rho_1$。从峰值时刻出发，路径以单位速率从 $d$ 走到 $-d$ 再返回。反过来，对这两段直接积分得 $\mathbf J=4\sin d\,\vvec$。弧所在的平面包含 $\ez=\nvec(0)$，故其法线可作为横向驱动轴。绕该轴沿正反方向满幅旋转即可实现这次往返。即使将脉冲序列循环平移，净转角仍为零，因而 $U(P)=+I$。
+
+\section{两端到中点的球距不等时的投影下界}
+\label{app:scalar}
+
+\begin{lemma}
+\label{lem:long-balance}
+设 $D\le L\le L_*$，沿用第~\ref{sec:long} 小节的记号。
+固定两端到中点方向的角距离之和为 $2m$ 时，函数
+\begin{equation}
+ B(x)=A(c,m+x)+A(c,m-x),\qquad 0\le x\le M-m,
+ \label{eq:long-pair}
+\end{equation}
+严格递增。
+\end{lemma}
+
+\begin{proof}
+式~\eqref{eq:long-half} 中两个仿射上界交于 $s=(c+\beta)/2$ 处。
+若交点高度超过 $\pi$，角距离上界就会在 $\pi$ 处出现长度为 $c+\beta-2\pi$ 的平台。
+积分得到
+\begin{equation}
+ A(c,\beta)=
+ \begin{cases}
+  2\sin\bigl((c+\beta)/2\bigr)-\sin\beta,& c+\beta\le2\pi,\\
+  2\pi-c-\beta-\sin\beta,& c+\beta>2\pi.
+ \end{cases}
+ \label{eq:long-integral}
+\end{equation}
+由于 $c+m=2\pi-2q$，当 $x\le2q$ 时两半段均无平台，于是
+\begin{equation}
+ \begin{aligned}
+ B(x)&=4\sin q\cos(x/2)-2S\cos x,\\
+ B'(x)&=2\sin(x/2)\bigl[2S\cos(x/2)-\sin q\bigr].
+ \end{aligned}
+ \label{eq:long-no-plateau}
+\end{equation}
+由 $x\le M-m\le h\le\pi/2$ 和 $\sin q\le S$ 可知，$x>0$ 时该导数严格为正。
+
+当 $x>2q$ 时，仅角距离为 $m+x$ 的一侧出现平台。此时
+\begin{equation}
+ \begin{aligned}
+ B(x)&=2q-x+2\sin(q+x/2)-2S\cos x,\\
+ B'(x)&=-1+\cos(q+x/2)+2S\sin x\\
+ &\ge -1+\cos x+2\sin^2 x
+ =(1-\cos x)(1+2\cos x)>0.
+ \end{aligned}
+ \label{eq:long-plateau}
+\end{equation}
+这里使用了 $0<q+x/2<x\le h\le\pi/2$，从而 $\sin x\le S$。
+两式在 $x=2q$ 处连续相接，故 $B$ 在整个给定区间上严格递增。
+\end{proof}
 
 % 采用数字顺序引用，保留文献题名与DOI。
 \bibliographystyle{unsrtnat}

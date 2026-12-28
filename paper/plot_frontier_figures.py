@@ -1,6 +1,6 @@
-"""从随稿数据绘制图 1 和图 5–7。"""
+"""由定长最小灵敏度和主导阶选时公式生成图 1、3。"""
 import argparse
-import json
+from math import asin, cos, pi, sin
 from pathlib import Path
 
 import matplotlib
@@ -8,186 +8,185 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-
-PI = np.pi
-TEAL, ORANGE, PURPLE = "#087F8C", "#B75910", "#7357A5"
-INK, GRAY, LIGHT = "#17212B", "#73808B", "#D7DDE1"
-DURATION = r"Gate duration $T/T_\pi$"
 
 
-def chi(length):
-    return (4 * np.cos((np.asarray(length) - PI) / 4) - 2) ** 2 / 6
+BLUE, ORANGE, TEAL, PURPLE = "#2464A2", "#C2601C", "#087E78", "#7449A6"
+INK, AXIS, GRID = "#152C42", "#607386", "#DAE2EA"
+DURATION = r"Duration $T/T_\pi$"
+SENSITIVITY = r"Detuning sensitivity $\chi$"
+THETA = pi / 2
+S = sin(THETA / 2)
+D = 2 * pi - THETA
+L_STAR = 2 * pi + THETA - 4 * asin(S / 2)
+CHI_0 = 2 * S**2 / 3
+FAST, REV, STAR = THETA / pi, D / pi, L_STAR / pi
 
 
-def style():
-    plt.rcParams.update({
-        "font.family": "Arial", "mathtext.fontset": "cm", "font.size": 10,
-        "axes.labelsize": 11, "text.color": INK, "axes.labelcolor": INK,
-        "xtick.color": INK, "ytick.color": INK, "axes.edgecolor": GRAY,
-        "axes.spines.top": True, "axes.spines.right": True, "axes.linewidth": .65,
-        "xtick.major.width": .65, "ytick.major.width": .65, "axes.axisbelow": True,
-        "pdf.fonttype": 42, "ps.fonttype": 42,
-    })
+def long_branch(length):
+    """返回下降支的灵敏度和其关于 L 的负导数。"""
+    q = (2 * pi + THETA - length) / 4
+    g = 4 * sin(q) - 2 * S
+    return g**2 / 6, g * cos(q) / 3
 
 
-def finish(fig, output, name):
-    for ax in fig.axes:
-        ax.grid(axis="y", color=LIGHT, lw=.52, alpha=.75)
-    fig.savefig(output / f"{name}.pdf")
-    fig.savefig(output / f"{name}.png", dpi=300)
-    plt.close(fig)
+def transition():
+    # 对 90° 门，Δ 从正到负严格递减。二分到双精度无法再细分。
+    left, right = D, L_STAR
+    while True:
+        mid = (left + right) / 2
+        chi, p = long_branch(mid)
+        if mid == left or mid == right:
+            return mid, chi, p
+        if chi + (mid - THETA) * p > CHI_0:
+            left = mid
+        else:
+            right = mid
 
 
-def plot_frontier(report, output):
-    duration = [point["L_over_pi"] for point in report["frontier"]]
-    sensitivity = [point["chi_min"] for point in report["frontier"]]
-    # 反解 χ=χ_rect/2，得到半灵敏度点的精确横坐标。
-    half = 1 + 4 / PI * np.arccos((1 + 1 / np.sqrt(2)) / 2)
-    fig, ax = plt.subplots(figsize=(5.9, 3.03))
-    fig.subplots_adjust(left=.13, right=.955, bottom=.19, top=.956)
-    ax.fill_between(duration, 0, sensitivity, color="#E4EBEE", zorder=0)
-    ax.plot(duration, sensitivity, color=TEAL, lw=2, label="Single-axis three-segment pulses")
-    ax.plot([1, half, half], [1 / 3, 1 / 3, 0], color=GRAY, lw=.86, ls=(0, (4, 3)))
-    ax.scatter(1, 2 / 3, marker="s", s=30, color=PURPLE, zorder=5, clip_on=False)
-    ax.scatter(7 / 3, 0, s=32, color=ORANGE, zorder=5, clip_on=False)
-    ax.scatter(half, 1 / 3, facecolors="white", edgecolors=TEAL, linewidths=1.5, s=34, zorder=5)
-    ax.text(1.026, .707, r"Rectangular $\pi$ pulse", color=PURPLE)
-    ax.text(7 / 3 - .022, .133, "Short-CORPSE", color=ORANGE, ha="right")
-    ax.text(half + .033, .363, "Half sensitivity", color=TEAL)
-    ax.text(1.075, .137, "Unattainable", color="#4F5E68")
-    ax.legend(loc="upper right", frameon=False, fontsize=9.5, handlelength=1.7,
-              handletextpad=.55, borderaxespad=.32)
-    ax.set(xlim=(1, 7 / 3), ylim=(0, .79), xlabel=DURATION, ylabel=r"Detuning sensitivity $\chi$")
-    ax.set_xticks([1, 1.5, half, 2, 7 / 3], ["1", "1.5", f"{half:.2f}", "2", r"$7/3$"])
-    ax.set_yticks([0, 1 / 3, 2 / 3], ["0", r"$1/3$", r"$2/3$"])
-    finish(fig, output, "detuning_frontier")
+def panels(title_a, title_b):
+    fig, axes = plt.subplots(1, 2, figsize=(153 / 25.4, 2.95))
+    fig.subplots_adjust(left=.103, right=.978, bottom=.176, top=.886, wspace=.36)
+    for ax, title in zip(axes, ("(a)  " + title_a, "(b)  " + title_b)):
+        ax.set_title(title, loc="left", fontsize=10, pad=7)
+        ax.grid(axis="y", color=GRID, lw=.5)
+    return fig, axes
 
 
-def plot_working_points(report, output):
-    critical = report["transition"]
-    rows = report["working_points"]
-    ratios = np.array([row["lambda"] for row in rows])
-    lambda_c, time_c = critical["lambda"], critical["L_over_pi"]
-    fig, (ax, frontier_ax) = plt.subplots(1, 2, figsize=(7.05, 2.80))
-    fig.subplots_adjust(left=.113, right=.965, bottom=.22, top=.855, wspace=.50)
-    rectangle = dict(marker="s", color=PURPLE, ms=6, mec="white", mew=.65,
-                     linestyle="none", zorder=5, clip_on=False)
-    interior = dict(marker="D", color=TEAL, ms=6.3, mec="white", mew=.65,
-                    linestyle="none", zorder=5, clip_on=False)
+def mark(ax, x, y, shape, color, *, hollow=False):
+    ax.plot(x, y, shape, ms=5.4 if shape == "^" else 5,
+            mfc="white" if hollow else color, mec=color if hollow else "white",
+            mew=1.2 if hollow else .55, zorder=5, clip_on=False)
 
-    # 临界点两个时长并列，较长者在部分补偿分支上。
-    partial = [row for row in rows if row["lambda"] <= lambda_c]
-    ax.plot([lambda_c, lambda_c], [1, time_c], color=GRAY, lw=.85, ls=(0, (3, 3)), zorder=1)
-    ax.plot([row["lambda"] for row in partial],
-            [max(row["minimizer_L_over_pi"]) for row in partial], color=TEAL, lw=2)
-    ax.plot([lambda_c, ratios[-1]], [1, 1], color=PURPLE, lw=2)
-    ax.plot(lambda_c, 1, **rectangle)
-    ax.plot(lambda_c, time_c, **interior)
-    ax.text(.014, 1.91, "Partial compensation", color=TEAL, fontsize=9.3)
-    ax.annotate(r"Rectangular $\pi$ pulse", (lambda_c, 1), xytext=(-7, 5), ha="right",
-                textcoords="offset points", va="bottom", color=PURPLE, fontsize=9.3)
-    ax.set(xlim=(0, ratios[-1]), ylim=(.87, 2.45), xlabel=r"Noise ratio $\lambda$", ylabel=DURATION)
-    ax.set_xticks([0, .08, lambda_c, .24], ["0", "0.08", r"$\lambda_c$", "0.24"])
-    ax.set_yticks([1, 1.5, time_c, 7 / 3], ["1", "1.5", f"{time_c:.3f}", r"$7/3$"])
-    ax.set_title("(a) Optimal gate duration", loc="left", fontsize=11.3, pad=7)
 
-    # 横轴为 T/Tπ=L/π，与矩形脉冲等误差的直线斜率为 −πλ_c。
-    duration = np.unique([point["L_over_pi"] for point in report["frontier"]] + [time_c])
-    same_error = chi(PI) - PI * lambda_c * (duration - 1)
-    frontier_ax.plot(duration, chi(PI * duration), color=TEAL, lw=2, label="Sensitivity frontier")
-    frontier_ax.plot(duration, same_error, color=PURPLE, lw=1.45,
-                     ls=(0, (4, 2.5)), label="Constant gate infidelity")
-    frontier_ax.plot(1, chi(PI), **rectangle)
-    frontier_ax.plot(time_c, chi(critical["L"]), **interior)
-    frontier_ax.annotate(r"Rectangular $\pi$ pulse", (1, chi(PI)), xytext=(5, 5),
-                         textcoords="offset points", va="bottom", color=PURPLE, fontsize=9.3)
-    frontier_ax.text(time_c, .365, "Partial\ncompensation", ha="center", va="bottom",
-                     color=TEAL, fontsize=9.3, linespacing=1.08)
-    frontier_ax.set(xlim=(1, 7 / 3), ylim=(-.105, .81), xlabel=DURATION,
-                    ylabel=r"Detuning sensitivity $\chi$")
-    frontier_ax.set_xticks([1, 1.5, time_c, 7 / 3], ["1", "1.5", f"{time_c:.3f}", r"$7/3$"])
-    frontier_ax.set_yticks([0, 1 / 3, 2 / 3], ["0", r"$1/3$", r"$2/3$"])
-    frontier_ax.legend(loc="lower left", bbox_to_anchor=(0, .076), frameon=False,
-                       fontsize=9.2, handlelength=1.7, handletextpad=.5, labelspacing=.35)
-    frontier_ax.set_title(r"(b) Tangency at $\lambda_c$", loc="left", fontsize=11.3, pad=7)
+def frontier(ax, end):
+    # 分开作图，跳点处同一横坐标上的两个值分别是左极限和实际值。
+    short = np.linspace(THETA, D, 301)
+    chi = (4 * np.sin((short + THETA) / 4) - 2 * S)**2 / 6
+    ax.plot(short / pi, chi, color=BLUE)
+    length = np.linspace(D, L_STAR, 301)
+    values = [long_branch(t)[0] for t in length]
+    ax.plot([*length / pi, end], [*values, 0], color=BLUE)
+    mark(ax, REV, chi[-1], "o", BLUE, hollow=True)
+    mark(ax, REV, CHI_0, "o", BLUE)
+    mark(ax, FAST, CHI_0, "s", PURPLE)
+    mark(ax, STAR, 0, "^", TEAL)
+    ax.set(ylabel=SENSITIVITY, ylim=(-.064, 1.214))
+    ax.set_yticks([0, 1/3, 2/3, 1], ["0", "1/3", "2/3", "1"])
+
+
+def plot_frontier():
+    fig, (ax, angles) = panels(r"Sensitivity of $X_{\pi/2}$", "Duration thresholds")
+    for panel in ax, angles:
+        panel.set(xlim=(-.07, 2.5), xlabel=r"Time in units of $T_\pi$")
+        panel.set_xticks([0, .5, 1, 1.5, 2, 2.5], ["0", "0.5", "1", "1.5", "2", "2.5"])
+
+    frontier(ax, 2.5)
+    ax.plot([FAST, REV], [CHI_0, CHI_0], color=ORANGE, ls=(0, (3.5, 2)))
+    ax.text(.07, .945, "Fixed\nduration", color=BLUE, va="top")
+    ax.text(1.08, .399, "By deadline", ha="center", color=ORANGE)
+    ax.text(FAST, .207, r"$T_{\mathrm{fast}}$", ha="center", color=PURPLE)
+    ax.text(REV - .10, .207, r"$T_{\mathrm{rev}}$", ha="center", color=BLUE)
+    ax.text(STAR + .04, .085, r"$T_*$", ha="center", color=TEAL)
+    ax.text(1.60, 1.114, f"{(4 - 2*S)**2 / 6:.3f}", va="center", color=BLUE)
+
+    theta = np.linspace(0, pi, 501)
+    star = 2 * pi + theta - 4 * np.arcsin(np.sin(theta / 2) / 2)
+    degrees = np.rad2deg(theta)
+    angles.plot(theta / pi, degrees, color=PURPLE)
+    angles.plot(2 - theta / pi, degrees, color=BLUE)
+    angles.plot(star / pi, degrees, color=TEAL)
+    for x, shape, color in [(FAST, "s", PURPLE), (REV, "o", BLUE), (STAR, "^", TEAL)]:
+        mark(angles, x, 90, shape, color)
+    for x in (0, 2):
+        mark(angles, x, 0, "o", INK, hollow=True)
+    for x in (1, 7/3):
+        mark(angles, x, 180, "o", INK)
+    angles.text(.20, 111, r"$T_{\mathrm{fast}}$", color=PURPLE)
+    angles.text(1.56, 111, r"$T_{\mathrm{rev}}$", color=BLUE)
+    angles.text(2.18, 111, r"$T_*$", color=TEAL)
+    angles.text(2.20, 180, "7/3", va="center", ha="right",
+                bbox=dict(facecolor="white", edgecolor="none", pad=.8))
+    angles.set(ylabel=r"Rotation angle $\theta$ (°)", ylim=(-8, 192),
+               yticks=[0, 45, 90, 135, 180])
     fig.align_xlabels()
-    finish(fig, output, "optimal_duration")
-
-    highlight = report["highlight"]
-    fig, ax = plt.subplots(figsize=(5.05, 2.81))
-    fig.subplots_adjust(left=.16, right=.954, bottom=.21, top=.96)
-    # 将两条端点虚线叠在实线上，重合区仍可辨认。
-    ax.plot(ratios, [row["budget_over_s2"] for row in rows],
-            color=TEAL, lw=2.2, label="Minimum over duration")
-    ax.plot(ratios, [row["ordinary_pi_budget_over_s2"] for row in rows],
-            color=PURPLE, lw=1.4, ls=(0, (4, 2.5)), label=r"Rectangular $\pi$ pulse")
-    ax.plot(ratios, [row["short_corpse_budget_over_s2"] for row in rows],
-            color=ORANGE, lw=1.4, ls=(0, (1.3, 2)), label="Short-CORPSE")
-    ax.scatter(highlight["lambda"], highlight["budget_over_s2"], s=28,
-               facecolor=TEAL, edgecolor=INK, linewidth=.5, zorder=4)
-    ax.annotate(r"$\lambda_0=1/(2\pi)$" + f"\n{highlight['relative_gain']:.2%} below the better endpoint",
-                (highlight["lambda"], highlight["budget_over_s2"]), xytext=(.163, .48),
-                fontsize=10, linespacing=1.35, ha="center", va="top",
-                arrowprops={"arrowstyle": "-", "color": GRAY, "lw": .8, "shrinkB": 4})
-    ax.set(xlim=(0, ratios[-1]), ylim=(0, 1.82), xlabel=r"Noise ratio $\lambda$",
-           ylabel=r"Leading-order error / $s^2$")
-    ax.set_xticks([0, .04, .08, .12, .16, .20, .24],
-                  ["0", "0.04", "0.08", "0.12", "0.16", "0.20", "0.24"])
-    ax.set_yticks([0, .5, 1, 1.5], ["0", "0.5", "1.0", "1.5"])
-    ax.legend(frameon=True, facecolor="white", edgecolor="none", framealpha=1,
-              fontsize=9.5, loc="upper left", handlelength=2.4, borderaxespad=.2, labelspacing=.33)
-    finish(fig, output, "optimal_budget")
+    return fig
 
 
-def plot_channel(report, output):
-    fig, axes = plt.subplots(1, 3, figsize=(7.55, 3.10))
-    fig.subplots_adjust(left=.083, right=.974, bottom=.194, top=.758, wspace=.36)
-    left, middle, right = report["rows"]
-    titles = [rf"(a)  $\lambda={left['lambda']:.4f}$",
-              rf"(b)  $\lambda=\lambda_c^{{\mathrm{{full}}}}\simeq{middle['lambda']:.4f}$",
-              rf"(c)  $\lambda={right['lambda']:.4f}$"]
-    scales = [((.025, .80), [.1, .3, .5, .7]), ((1.055, 1.205), [1.08, 1.12, 1.16, 1.20]),
-              ((1.16, 1.51), [1.2, 1.3, 1.4, 1.5])]
-    for ax, row, title, (limits, ticks) in zip(axes, report["rows"], titles, scales):
-        # 将细化后的极小值插入曲线，菱形只标出三段族内达到最低值的时长。
-        values = {p["L_over_pi"]: 1000 * p["full_infidelity"] for p in row["values"] + row["candidates"]}
-        duration, full = zip(*sorted(values.items()))
-        ax.plot(duration, full, color=TEAL, lw=1.95, solid_capstyle="round")
-        selected = row["full_minimizer_L_over_pi"]
-        ax.plot(selected, [values[t] for t in selected], marker="D", ls="none",
-                color=INK, ms=6, mec="white", mew=.62, clip_on=False, zorder=5)
-        ax.set(xlim=(.946, 2.39), ylim=limits, yticks=ticks, xlabel=DURATION)
-        ax.set_xticks([1, 1.5, 2, 7 / 3], ["1", "1.5", "2", r"$7/3$"])
-        ax.set_title(title, loc="left", fontsize=11.3, pad=7)
-    partial = left["full_minimizer_L_over_pi"][0]
-    tied = middle["full_minimizer_L_over_pi"][1]
-    axes[0].text(2.31, .365, r"$%.3f\,T_\pi$" % partial, ha="right", fontsize=11)
-    axes[1].text(1.02, 1.065, r"$T_\pi$", fontsize=11)
-    axes[1].text(tied, 1.065, r"$%.3f\,T_\pi$" % tied, ha="center", fontsize=11)
-    axes[2].text(1.13, 1.226, r"$T_\pi$", fontsize=11)
-    axes[0].set_ylabel(r"Average gate infidelity ($10^{-3}$)")
-    handles = [Line2D([], [], color=TEAL, lw=1.95, label="Full channel"),
-               Line2D([], [], color=INK, marker="D", ms=5.4, ls="none", label="Optimal duration")]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.53, .98),
-               frameon=False, ncol=2, handletextpad=.65, columnspacing=1.2)
-    finish(fig, output, "frontier_full_channel")
+def plot_optimum():
+    critical, chi_c, ratio_c = transition()
+    time_c = critical / pi
+    fig, (ax, cost) = panels("Optimal duration", r"Tangency at $\lambda_c$")
+    # 用 L 参数化单调分支 λ = p(L)，无需对每个 λ 重新求根。
+    lengths = np.linspace(L_STAR, critical, 201)
+    ratios = [long_branch(t)[1] for t in lengths]
+    ax.plot(ratios, lengths / pi, color=TEAL)
+    ax.plot([ratio_c, .12], [FAST, FAST], color=PURPLE)
+    ax.plot([ratio_c, ratio_c], [.34, time_c], color=AXIS, lw=.7, ls=(0, (3, 3)))
+    ax.annotate("", (0, 2.26), (0, STAR), arrowprops=dict(
+        arrowstyle="-|>", color=TEAL, lw=1.25, shrinkA=0, shrinkB=0, mutation_scale=8))
+    mark(ax, 0, STAR, "^", TEAL)
+    mark(ax, ratio_c, time_c, "D", INK)
+    mark(ax, ratio_c, FAST, "s", PURPLE)
+    ax.text(.007, 2.116, r"$T_*$", color=TEAL)
+    ax.text(.078, time_c, r"$T_c$", va="center")
+    ax.text(.065, 1.755, "Partial\ncompensation", color=TEAL, va="center", ha="right")
+    ax.text(.065, .65, "Fastest pulse", color=PURPLE, ha="right")
+    ax.text(.078, .65, r"$T_{\mathrm{fast}}$", color=PURPLE)
+    ax.text(.065, 1.21, rf"$\lambda_c \simeq {ratio_c:.5f}$", ha="right")
+    ax.set(xlim=(-.006, .12), ylim=(.34, 2.35), xlabel=r"Noise ratio $\lambda$",
+           ylabel=r"Optimal duration $T_{\mathrm{opt}}/T_\pi$")
+    ax.set_xticks([0, .03, .06, .09, .12], ["0", "0.03", "0.06", "0.09", "0.12"])
+    ax.set_yticks([.5, 1, 1.5, 2], ["0.5", "1", "1.5", "2"])
+
+    # 横轴为 T/Tπ，等误差线的斜率多出因子 π。
+    def tangent(panel, left, right):
+        x = np.array([left, right])
+        panel.plot(x, CHI_0 - pi * ratio_c * (x - FAST),
+                   color=ORANGE, ls=(0, (3, 2)), lw=1.35)
+        mark(panel, time_c, chi_c, "D", INK)
+
+    frontier(cost, 2.5)
+    tangent(cost, FAST, 2.5)
+    cost.set(xlim=(.37, 2.5), ylim=(-.128, 1.214), xlabel=DURATION)
+    cost.set_xticks([.5, 1, 1.5, 2, 2.5], ["0.5", "1", "1.5", "2", "2.5"])
+    cost.text(.45, .157, r"$T_{\mathrm{fast}}$", color=PURPLE)
+    cost.text(1.13, .804, r"$\chi_{\min}$", color=BLUE)
+    cost.text(.855, .227, "Equal error", rotation=-18, rotation_mode="anchor",
+              color=ORANGE, va="top")
+    # 临界切点与首个零点相距仅约 0.08 Tπ，放大后分别标明。
+    zoom = cost.inset_axes([.60, .574, .375, .377])
+    x = np.linspace(1.875, STAR, 101)
+    zoom.plot([*x, 2.1], [*(long_branch(pi * t)[0] for t in x), 0], color=BLUE)
+    tangent(zoom, x[0], 2.1)
+    mark(zoom, STAR, 0, "^", TEAL)
+    zoom.set(xlim=(x[0], 2.1), ylim=(-.011, .043))
+    zoom.set_xticks([1.9, 2.05], ["1.90", "2.05"])
+    zoom.set_yticks([0, .02], ["0", "0.02"])
+    zoom.tick_params(axis="both", labelsize=8, length=2, pad=2)
+    zoom.text(time_c, .023, r"$T_c$", ha="center")
+    zoom.text(STAR, .010, r"$T_*$", ha="center", color=TEAL)
+    fig.align_xlabels()
+    return fig
 
 
-def build(data_dir, output):
-    frontier = json.loads((data_dir / "frontier_working_point.json").read_text(encoding="utf-8"))
-    channel = json.loads((data_dir / "frontier_full_channel.json").read_text(encoding="utf-8"))
+def build(output):
     output.mkdir(parents=True, exist_ok=True)
-    style()
-    plot_frontier(frontier, output)
-    plot_working_points(frontier, output)
-    plot_channel(channel, output)
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans", "font.size": 9,
+        "axes.labelsize": 9, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+        "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
+        "axes.edgecolor": AXIS, "axes.linewidth": .65, "axes.axisbelow": True,
+        "xtick.major.width": .65, "ytick.major.width": .65, "lines.linewidth": 1.7,
+        "lines.solid_capstyle": "round", "pdf.fonttype": 42, "path.simplify": False,
+    })
+    for name, plot in [("detuning_frontier", plot_frontier), ("optimal_duration", plot_optimum)]:
+        fig = plot()
+        fig.savefig(output / f"{name}.pdf", metadata={"CreationDate": None})
+        fig.savefig(output / f"{name}.png", dpi=300)
+        plt.close(fig)
 
 
 if __name__ == "__main__":
-    assets = Path(__file__).resolve().parent / "assets"
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=assets)
-    parser.add_argument("--output-dir", type=Path, default=assets)
-    args = parser.parse_args()
-    build(args.data_dir, args.output_dir)
+    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "assets")
+    build(parser.parse_args().output_dir)

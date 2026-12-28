@@ -1,4 +1,4 @@
-\begin{thebibliography}{38}
+\begin{thebibliography}{27}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -20,6 +20,16 @@ H.~Ball, W.~D. Oliver, and M.~J. Biercuk.
 \newblock \emph{npj Quantum Inf.}, 2:\penalty0 16033, 2016.
 \newblock \doi{10.1038/npjqi.2016.33}.
 
+\bibitem[Huang et~al.(2026)Huang, Aggarwal, Zhu, Gaikwad, Niepce, Rommel,
+  Nylander, Osman, Bizn{\'a}rov{\'a}, Fadavi~Roudsari, Gu{\'e}rin, Paraoanu,
+  Frisk~Kockum, and Tancredi]{huang2026}
+T.~Huang, A.~Aggarwal, J.~Zhu, A.~Gaikwad, D.~Niepce, M.~Rommel, A.~Nylander,
+  A.~Osman, J.~Bizn{\'a}rov{\'a}, A.~Fadavi~Roudsari, S.~Gu{\'e}rin, G.~S.
+  Paraoanu, A.~Frisk~Kockum, and G.~Tancredi.
+\newblock {Optimal robust single-qubit gates in superconducting quantum
+  processors}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.24212}.
+
 \bibitem[Cummins and Jones(2000)]{cummins2000}
 H.~K. Cummins and J.~A. Jones.
 \newblock {Use of composite rotations to correct systematic errors in NMR
@@ -34,31 +44,19 @@ H.~K. Cummins, G.~Llewellyn, and J.~A. Jones.
 \newblock \emph{Phys. Rev. A}, 67:\penalty0 042308, 2003.
 \newblock \doi{10.1103/PhysRevA.67.042308}.
 
-\bibitem[Rakreungdet et~al.(2009)Rakreungdet, Lee, Lee, Mischuck, Montano, and
-  Jessen]{rakreungdet2009}
-W.~Rakreungdet, J.~H. Lee, K.~F. Lee, B.~E. Mischuck, E.~Montano, and P.~S.
-  Jessen.
-\newblock {Accurate microwave control and real-time diagnostics of neutral-atom
-  qubits}.
-\newblock \emph{Phys. Rev. A}, 79:\penalty0 022316, 2009.
-\newblock \doi{10.1103/PhysRevA.79.022316}.
-
-\bibitem[Huang et~al.(2026)Huang, Aggarwal, Zhu, Gaikwad, Niepce, Rommel,
-  Nylander, Osman, Bizn{\'a}rov{\'a}, Fadavi~Roudsari, Gu{\'e}rin, Paraoanu,
-  Frisk~Kockum, and Tancredi]{huang2026}
-T.~Huang, A.~Aggarwal, J.~Zhu, A.~Gaikwad, D.~Niepce, M.~Rommel, A.~Nylander,
-  A.~Osman, J.~Bizn{\'a}rov{\'a}, A.~Fadavi~Roudsari, S.~Gu{\'e}rin, G.~S.
-  Paraoanu, A.~Frisk~Kockum, and G.~Tancredi.
-\newblock {Optimal robust single-qubit gates in superconducting quantum
-  processors}, 2026.
-\newblock URL \url{https://arxiv.org/abs/2610.24212}.
-
 \bibitem[Kukita et~al.(2022)Kukita, Kiya, and Kondo]{kukita2022}
 S.~Kukita, H.~Kiya, and Y.~Kondo.
 \newblock {General off-resonance-error-robust symmetric composite pulses with
   three elementary operations}.
 \newblock \emph{Phys. Rev. A}, 106:\penalty0 042613, 2022.
 \newblock \doi{10.1103/PhysRevA.106.042613}.
+
+\bibitem[Zeng and Barnes(2018)]{zeng2018}
+J.~Zeng and E.~Barnes.
+\newblock {Fastest pulses that implement dynamically corrected single-qubit
+  phase gates}.
+\newblock \emph{Phys. Rev. A}, 98:\penalty0 012301, 2018.
+\newblock \doi{10.1103/PhysRevA.98.012301}.
 
 \bibitem[Ansel et~al.(2021)Ansel, Glaser, and Sugny]{ansel2021}
 Q.~Ansel, S.~J. Glaser, and D.~Sugny.
@@ -78,18 +76,12 @@ X.~Cao, J.~Cui, M.~H. Yung, and R.-B. Wu.
 \newblock \emph{Phys. Rev. A}, 110:\penalty0 022603, 2024.
 \newblock \doi{10.1103/PhysRevA.110.022603}.
 
-\bibitem[Balada~Gaggioli(2026)]{balada2026}
-L.~Balada~Gaggioli.
-\newblock {Time-optimal robust quantum control for partially known errors},
-  2026.
-\newblock URL \url{https://arxiv.org/abs/2610.21596}.
-
-\bibitem[Van~Damme et~al.(2017)Van~Damme, Ansel, Glaser, and
-  Sugny]{vandamme2017}
-L.~Van~Damme, Q.~Ansel, S.~J. Glaser, and D.~Sugny.
-\newblock {Robust optimal control of two-level quantum systems}.
-\newblock \emph{Phys. Rev. A}, 95:\penalty0 063403, 2017.
-\newblock \doi{10.1103/PhysRevA.95.063403}.
+\bibitem[Zeng et~al.(2019)Zeng, Yang, Dzurak, and Barnes]{zeng2019}
+J.~Zeng, C.~H. Yang, A.~S. Dzurak, and E.~Barnes.
+\newblock {Geometric formalism for constructing arbitrary single-qubit
+  dynamically corrected gates}.
+\newblock \emph{Phys. Rev. A}, 99:\penalty0 052321, 2019.
+\newblock \doi{10.1103/PhysRevA.99.052321}.
 
 \bibitem[Poggi et~al.(2024)Poggi, De~Chiara, Campbell, and Kiely]{poggi2024}
 P.~M. Poggi, G.~De~Chiara, S.~Campbell, and A.~Kiely.
@@ -97,19 +89,19 @@ P.~M. Poggi, G.~De~Chiara, S.~Campbell, and A.~Kiely.
 \newblock \emph{Phys. Rev. Lett.}, 132:\penalty0 193801, 2024.
 \newblock \doi{10.1103/PhysRevLett.132.193801}.
 
-\bibitem[Zeng and Barnes(2018)]{zeng2018}
-J.~Zeng and E.~Barnes.
-\newblock {Fastest pulses that implement dynamically corrected single-qubit
-  phase gates}.
-\newblock \emph{Phys. Rev. A}, 98:\penalty0 012301, 2018.
-\newblock \doi{10.1103/PhysRevA.98.012301}.
+\bibitem[Xue and Deng(2026)]{xue2026}
+H.~Xue and X.-H. Deng.
+\newblock {Robustness level sets for parametric quantum gate synthesis}.
+\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (4):\penalty0 04LT01, 2026.
+\newblock \doi{10.1088/2058-9565/aec190}.
 
-\bibitem[Zeng et~al.(2019)Zeng, Yang, Dzurak, and Barnes]{zeng2019}
-J.~Zeng, C.~H. Yang, A.~S. Dzurak, and E.~Barnes.
-\newblock {Geometric formalism for constructing arbitrary single-qubit
-  dynamically corrected gates}.
-\newblock \emph{Phys. Rev. A}, 99:\penalty0 052321, 2019.
-\newblock \doi{10.1103/PhysRevA.99.052321}.
+\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
+  Johansson]{abad2022}
+T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
+\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
+  Dissipation}.
+\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
+\newblock \doi{10.1103/PhysRevLett.129.150504}.
 
 \bibitem[Bataille et~al.(2026)Bataille, Nomura, and Endres]{bataille2026}
 E.~Bataille, G.~Nomura, and M.~Endres.
@@ -122,26 +114,12 @@ M.~Jeon and Z.~Cai.
 \newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (3):\penalty0 035020, 2026.
 \newblock \doi{10.1088/2058-9565/ae7750}.
 
-\bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
-  Johansson]{abad2022}
-T.~Abad, J.~Fern{\'a}ndez-Pend{\'a}s, A.~Frisk~Kockum, and G.~Johansson.
-\newblock {Universal Fidelity Reduction of Quantum Operations from Weak
-  Dissipation}.
-\newblock \emph{Phys. Rev. Lett.}, 129:\penalty0 150504, 2022.
-\newblock \doi{10.1103/PhysRevLett.129.150504}.
-
 \bibitem[Piliouras et~al.(2026)Piliouras, Lucarelli, and Barnes]{piliouras2026}
 E.~Piliouras, D.~Lucarelli, and E.~Barnes.
 \newblock {An automated geometric space curve approach for designing
   dynamically corrected gates}.
 \newblock \emph{npj Quantum Inf.}, 12:\penalty0 46, 2026.
 \newblock \doi{10.1038/s41534-026-01190-6}.
-
-\bibitem[Xue and Deng(2026)]{xue2026}
-H.~Xue and X.-H. Deng.
-\newblock {Robustness level sets for parametric quantum gate synthesis}.
-\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (4):\penalty0 04LT01, 2026.
-\newblock \doi{10.1088/2058-9565/aec190}.
 
 \bibitem[Bowdrey et~al.(2002)Bowdrey, Oi, Short, Banaszek, and
   Jones]{bowdrey2002}
@@ -157,62 +135,11 @@ M.~A. Nielsen.
 \newblock \emph{Phys. Lett. A}, 303\penalty0 (4):\penalty0 249--252, 2002.
 \newblock \doi{10.1016/S0375-9601(02)01272-0}.
 
-\bibitem[Levitt and Freeman(1979)]{levitt1979}
-M.~H. Levitt and R.~Freeman.
-\newblock {NMR population inversion using a composite pulse}.
-\newblock \emph{J. Magn. Reson.}, 33\penalty0 (2):\penalty0 473--476, 1979.
-\newblock \doi{10.1016/0022-2364(79)90265-8}.
-
-\bibitem[Jones(2004)]{jones2004}
-J.~A. Jones.
-\newblock {Nuclear Magnetic Resonance Quantum Computation}.
-\newblock In D.~Esteve, J.-M. Raimond, and J.~Dalibard, editors, \emph{Quantum
-  Entanglement and Information Processing}, volume~79 of \emph{Les Houches},
-  pages 357--400. Elsevier, 2004.
-\newblock \doi{10.1016/S0924-8099(03)80034-3}.
-
-\bibitem[Butts et~al.(2013)Butts, Kotru, Kinast, Radojevic, Timmons, and
-  Stoner]{butts2013}
-D.~L. Butts, K.~Kotru, J.~M. Kinast, A.~M. Radojevic, B.~P. Timmons, and R.~E.
-  Stoner.
-\newblock {Efficient broadband Raman pulses for large-area atom
-  interferometry}.
-\newblock \emph{J. Opt. Soc. Am. B}, 30\penalty0 (4):\penalty0 922--927, 2013.
-\newblock \doi{10.1364/JOSAB.30.000922}.
-
-\bibitem[Saywell et~al.(2018)Saywell, Kuprov, Goodwin, Carey, and
-  Freegarde]{saywell2018}
-J.~C. Saywell, I.~Kuprov, D.~Goodwin, M.~Carey, and T.~Freegarde.
-\newblock {Optimal control of mirror pulses for cold-atom interferometry}.
-\newblock \emph{Phys. Rev. A}, 98:\penalty0 023625, 2018.
-\newblock \doi{10.1103/PhysRevA.98.023625}.
-
-\bibitem[Sigalotti and Chitour(2006)]{sigalotti2006}
-M.~Sigalotti and Y.~Chitour.
-\newblock {Dubins' Problem on Surfaces II: Nonpositive Curvature}.
-\newblock \emph{SIAM J. Control Optim.}, 45\penalty0 (2):\penalty0 457--482,
-  2006.
-\newblock \doi{10.1137/040619739}.
-
 \bibitem[Kim and Cheong(2013)]{kim2013}
 H.-S. Kim and O.~Cheong.
 \newblock {The cost of bounded curvature}.
 \newblock \emph{Comput. Geom.}, 46\penalty0 (6):\penalty0 648--672, 2013.
 \newblock \doi{10.1016/j.comgeo.2012.10.008}.
-
-\bibitem[Cockayne and Hall(1975)]{cockayne1975}
-E.~J. Cockayne and G.~W.~C. Hall.
-\newblock {Plane Motion of a Particle Subject to Curvature Constraints}.
-\newblock \emph{SIAM J. Control}, 13\penalty0 (1):\penalty0 197--220, 1975.
-\newblock \doi{10.1137/0313012}.
-
-\bibitem[Patsko et~al.(2003)Patsko, Pyatko, and Fedotov]{patsko2003}
-V.~S. Patsko, S.~G. Pyatko, and A.~A. Fedotov.
-\newblock {Three-dimensional reachability set for a nonlinear control system}.
-\newblock \emph{J. Comput. Syst. Sci. Int.}, 42\penalty0 (3):\penalty0
-  320--328, 2003.
-\newblock URL
-  \url{https://www.researchgate.net/publication/266979439_Three-dimensional_reachability_set_for_a_nonlinear_control_system}.
 
 \bibitem[Sussmann(1995)]{sussmann1995}
 H.~J. Sussmann.
@@ -233,13 +160,6 @@ J.~Bae and H.-L. Choi.
 \newblock {Fixed-Time State Transfer via Pontryagin Extremals}.
 \newblock \emph{Automatica}, 192:\penalty0 113146, 2026.
 \newblock \doi{10.1016/j.automatica.2026.113146}.
-
-\bibitem[Moser(2022)]{moser2022}
-R.~Moser.
-\newblock {Structure and classification results for the $\infty$-elastica
-  problem}.
-\newblock \emph{Amer. J. Math.}, 144\penalty0 (5):\penalty0 1299--1329, 2022.
-\newblock \doi{10.1353/ajm.2022.0030}.
 
 \bibitem[Sullivan(2008)]{sullivan2008}
 J.~M. Sullivan.

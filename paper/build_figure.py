@@ -1,260 +1,160 @@
-"""绘制方向曲线、半段上包络及 short-CORPSE；默认输出到同级 assets。"""
-import argparse
+"""绘制固定时长极值脉冲的方向轨道与投影，输出到脚本旁的 assets 目录。"""
 from pathlib import Path
 
-import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch
-from matplotlib.path import Path as MplPath
-from matplotlib.transforms import Affine2D
+import numpy as np
 
 PI = np.pi
-TEAL, ORANGE, PURPLE = "#087F8C", "#B75910", "#7357A5"
-INK, GRAY, LIGHT = "#17212B", "#73808B", "#D7DDE1"
-COLORS = (TEAL, ORANGE, PURPLE)
-TRAJECTORY_LW = 1.6
-POINT_SIZE = 7.5
+BLUE, ORANGE, TEAL = "#2464A2", "#C2601C", "#087E78"
+INK, GRAY, LIGHT = "#152C42", "#607684", "#BDC9D1"
+WIDTH, HEIGHT = 153 * 72 / 25.4, 229
+RADIUS = 52
+THETA = PI / 2
+H = THETA / 2
 
 
-def style():
+def pulse(short):
+    """用带符号转角给出各段首尾时刻及连续累计角，短支末段为证明所补回程。"""
+    d = 2 * PI - THETA
+    if short:
+        a = (d - THETA) / 4
+        angles = [-a, THETA + 2 * a, -a, -THETA]
+    else:
+        a = (2 * PI - d) / 4
+        angles = [a, -d - 2 * a, a]
+    return np.r_[0, np.cumsum(np.abs(angles))], np.r_[0, np.cumsum(angles)]
+
+
+def marker(ax, x, y, turn=False):
+    ax.plot(x, y, marker="D" if turn else "o", ms=4.3 if turn else 4.1,
+            mfc="white" if turn else INK, mec=INK, mew=.95 if turn else 0,
+            ls="none", zorder=6, clip_on=False)
+
+
+def label(ax, x, y, text, ha="center", **style):
+    ax.text(x, y, text, ha=ha, va="center", **style)
+
+
+def direction(ax, short, phi):
+    """在同一平面视角画两条大圆轨道，屏幕竖直向上对应两端的短弧中点。"""
+    def xy(angle, radius=RADIUS):
+        return radius * np.array([np.sin(angle - H), np.cos(angle - H)])
+
+    def arc(start, end, radius=RADIUS, **style):
+        ax.plot(*xy(np.linspace(start, end, 401), radius), **style)
+
+    def head(angle, sign, color=BLUE, length=3.4):
+        # 只画沿实际行进方向的三角箭头，避免用另加的箭杆盖住轨道。
+        tangent = sign * xy(angle + PI / 2, 1)
+        normal = xy(angle, 1)
+        tip, half = length * tangent, 2.75 * normal
+        triangle = xy(angle) + np.array([tip, -tip + half, -tip - half])
+        ax.fill(*triangle.T, color=color, lw=0, zorder=5)
+
+    up = 1 if short else -1
+    axis = H if short else H - PI
+    distance = PI / 2 if short else PI - H
+    arc(0, 2 * PI, lw=.65, color=LIGHT)
+    for side in (-1, 1):
+        end = axis + side * distance
+        ax.plot(*np.column_stack(([0, 0], xy(end))), color=GRAY, lw=.65)
+        arc(axis, end, radius=21, lw=.65, color=GRAY)
+        label(ax, *xy(axis + side * distance / 2, 34), r"$P/4$" if short else r"$m$")
+
+    # 首尾两段各与中段的一部分重合，沿同一圆弧画成对反向箭头。
+    arc(phi[1], phi[2], lw=1.7, color=BLUE)
+    for j in (0, 2):
+        start, delta = phi[j], phi[j+1] - phi[j]
+        head(start + .33 * delta, -up, length=3.3 if short else 2.3)
+        head(start + .67 * delta, up, length=3.3 if short else 2.3)
+    if short:
+        arc(THETA, 0, lw=1.7, color=ORANGE, ls=(0, (3.2, 2)))
+        head(H + H / 2, 1)
+        head(H - H / 2, -1, ORANGE)
+    else:
+        for side in (-1, 1):
+            head(axis + side * 1.16, -1)
+    for j in (1, 2):
+        marker(ax, *xy(phi[j]), turn=True)
+    marker(ax, *xy(0))
+    marker(ax, *xy(THETA))
+    ax.add_patch(FancyArrowPatch((0, 0), (0, up * RADIUS), arrowstyle="-|>",
+                                 lw=1.35, mutation_scale=10, color=TEAL,
+                                 shrinkA=0, shrinkB=0, zorder=7))
+    ax.plot(0, 0, "o", color=INK, ms=2.5)
+    start = r"$\mathbf{n}(0)=\mathbf{n}(P)$" if short else r"$\mathbf{n}(0)$"
+    label(ax, -42, 41, start, ha="right")
+    label(ax, 42, 41, r"$\mathbf{n}(L)$", ha="left")
+    label(ax, 0, up * 61, r"Arc midpoint $\mathbf{v}$" if short else
+          r"$\mathbf{v}=\mathbf{n}(L/2)$", color=TEAL)
+    if short:
+        label(ax, 0, -23, r"$U(P)=+I$")
+    else:
+        label(ax, 0, 61, r"$m=\pi-\theta/2$")
+
+
+def projection(ax, short, times, phi):
+    axis = H if short else H - PI
+    ax.set_xlim(0, 2 * PI)
+    ax.set_ylim(-1.24, 1)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_yticks([-1, 0, 1])
+    ax.set_ylabel(r"$\mathbf{n}(t)\cdot\mathbf{v}$", labelpad=3)
+    ax.axhline(0, lw=.65, color=LIGHT)
+    if short:
+        ax.set_xticks([0, times[3], times[4]], ["0", "$L$", "$P$"])
+        ax.axvline(times[3], color=GRAY, lw=.65, ls=(0, (2, 2)))
+        label(ax, .75 * PI, -.61, "Applied pulse", color=BLUE, fontsize=8.5)
+        label(ax, 1.75 * PI, -.61, "Added\nreturn", color=ORANGE, fontsize=8.5)
+    else:
+        ax.set_xticks([0, times[3] / 2, times[3]], ["0", "$L/2$", "$L$"])
+        ax.axvline(times[3] / 2, color=GRAY, lw=.65, ls=(0, (2, 2)))
+    label(ax, 1.07, -.15, r"$t$", transform=ax.transAxes)
+    for j in range(len(times) - 1):
+        t = np.linspace(*times[j:j+2], 301)
+        y = np.cos(np.linspace(*phi[j:j+2], 301) - axis)
+        if j == 3:
+            ax.plot(t, y, color=ORANGE, lw=1.7, ls=(0, (3.2, 2)), clip_on=False)
+        else:
+            ax.plot(t, y, color=BLUE, lw=1.7, clip_on=False)
+    for j in range(len(times)):
+        marker(ax, times[j], np.cos(phi[j] - axis), turn=j in (1, 2))
+
+
+def build():
     plt.rcParams.update({
-        "font.family": "Arial", "mathtext.fontset": "cm",
-        "font.size": 9, "axes.labelsize": 9.5, "xtick.labelsize": 8.5,
-        "ytick.labelsize": 8.5, "text.color": INK, "axes.labelcolor": INK,
+        "font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans",
+        "font.size": 9, "text.color": INK, "axes.labelcolor": INK,
         "xtick.color": INK, "ytick.color": INK, "axes.edgecolor": GRAY,
-        "axes.spines.top": True, "axes.spines.right": True,
         "axes.linewidth": .65, "xtick.major.width": .65, "ytick.major.width": .65,
         "xtick.major.size": 2.5, "ytick.major.size": 2.5,
-        "axes.axisbelow": True, "pdf.fonttype": 42, "ps.fonttype": 42,
+        "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+        "xtick.major.pad": 2, "ytick.major.pad": 2, "pdf.fonttype": 42,
     })
-
-
-def arrow(ax, start, end, color=INK, lw=.85, size=6, zorder=8):
-    ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>",
-                                mutation_scale=size, lw=lw, color=color,
-                                shrinkA=0, shrinkB=0, zorder=zorder))
-
-
-def family(angle):
-    # 每段的积分由原函数给出，避免累积数值积分误差。
-    durations = (angle, 2 * angle + PI, angle)
-    phases = (0.0, angle, -angle - PI)
-    values, offset = [], np.zeros(2)
-    for duration, phase0, sign in zip(durations, phases, (1, -1, 1)):
-        tau = np.linspace(0.0, duration, 601)
-        phase = phase0 + sign * tau
-        direction = np.column_stack((np.sin(phase), np.cos(phase)))
-        path = offset + np.column_stack((
-            (np.cos(phase0) - np.cos(phase)) / sign,
-            (np.sin(phase) - np.sin(phase0)) / sign))
-        values.append((tau, phase, direction, path))
-        offset = path[-1]
-    return values
-
-
-def direction_arrow(ax, points, fraction, color):
-    # 只画小箭头头部，避免额外的短箭杆在圆弧上形成粗结点。
-    i = int((len(points) - 1) * fraction)
-    tangent = points[min(i + 2, len(points) - 1)] - points[max(i - 2, 0)]
-    angle = np.arctan2(tangent[1], tangent[0])
-    head = MplPath([[-.6, -.43], [.6, 0], [-.6, .43], [-.6, -.43]])
-    marker = head.transformed(Affine2D().rotate(angle))
-    ax.scatter(*points[i], s=53, marker=marker, color=color,
-               linewidths=0, zorder=8)
-
-
-def save(fig, output, name):
-    fig.savefig(output / (name + ".pdf"))
-    fig.savefig(output / (name + ".svg"))
-    fig.savefig(output / (name + ".png"), dpi=350)
+    fig = plt.figure(figsize=(WIDTH / 72, HEIGHT / 72))
+    for i, (title, duration) in enumerate([
+        ("(a)  Appended return", r"$L=3\pi/2$"),
+        ("(b)  Midpoint projection", r"$L=2\pi$"),
+    ]):
+        left, short = WIDTH * i / 2, i == 0
+        fig.text((left + 7) / WIDTH, 217 / HEIGHT, title, fontsize=10)
+        fig.text((left + WIDTH / 2 - 10) / WIDTH, 217 / HEIGHT, duration, ha="right")
+        times, phi = pulse(short)
+        ax = fig.add_axes([left / WIDTH, 73 / HEIGHT, .5, 134 / HEIGHT])
+        ax.set(xlim=(-WIDTH/4, WIDTH/4), ylim=(-67, 67), aspect="equal")
+        ax.axis("off")
+        direction(ax, short, phi)
+        ax = fig.add_axes([(left + 36) / WIDTH, 18 / HEIGHT, 160 / WIDTH, 49 / HEIGHT])
+        projection(ax, short, times, phi)
+    output = Path(__file__).resolve().parent / "assets"
+    output.mkdir(exist_ok=True)
+    fig.savefig(output / "residual_geometry.pdf")
+    fig.savefig(output / "residual_geometry.png", dpi=300)
     plt.close(fig)
 
 
-def residual_geometry(output):
-    segments = family(PI / 4)
-    residual = segments[-1][3][-1]
-    fig = plt.figure(figsize=(3.4, 4.8))
-    fig.text(.06, .96, "(a)  Unit direction curve", fontsize=9.5)
-    fig.text(.94, .96, r"$a=\pi/4,\ L=2\pi$", ha="right", fontsize=9.5)
-    # 两面板共用每单位长度 0.56 in 的显示尺度，保持圆弧的视觉大小一致。
-    ax = fig.add_axes([.10, .555, .80, .350])
-    ax.set_aspect("equal")
-    ax.set_xlim(-1.65, 1.65)
-    ax.set_ylim(-1.40, 1.60)
-    ax.axis("off")
-    angle = np.linspace(0, 2 * PI, 400)
-    ax.plot(np.sin(angle), np.cos(angle), color=LIGHT, lw=.6)
-    # 坐标轴通过真实原点；轴名、端点名和角标分别留在互不重叠的区域。
-    arrow(ax, (-1.25, 0), (1.30, 0), GRAY, .6, 5, zorder=0)
-    arrow(ax, (0, -1.25), (0, 1.35), GRAY, .6, 5, zorder=0)
-    ax.text(1.42, 0, r"$n_y$", ha="left", va="center", fontsize=9.5)
-    ax.text(.13, 1.39, r"$n_z$", ha="left", va="center", fontsize=9.5)
-    # 重合弧保持同一几何位置和线宽；青/紫虚线间隙露出橙色反向段。
-    ax.plot(segments[1][2][:, 0], segments[1][2][:, 1],
-            color=ORANGE, lw=TRAJECTORY_LW, solid_capstyle="round")
-    for j in (0, 2):
-        ax.plot(segments[j][2][:, 0], segments[j][2][:, 1],
-                color=COLORS[j], lw=TRAJECTORY_LW, dash_capstyle="butt", ls=(0, (2.4, 1.8)))
-    direction_arrow(ax, segments[0][2], .55, TEAL)
-    direction_arrow(ax, segments[1][2], .39, ORANGE)
-    direction_arrow(ax, segments[2][2], .45, PURPLE)
-    for point in ((0, 1), (0, -1), (-1, 0)):
-        ax.scatter(*point, color=INK, s=POINT_SIZE, linewidths=0, zorder=10)
-    ax.text(-.15, 1.17, r"$\mathbf{n}(0)$", ha="right", va="center")
-    ax.text(-.15, -1.17, r"$\mathbf{n}(L)$", ha="right", va="center")
-    ax.text(-1.12, -.16, r"$\mathbf{v}$", ha="right", va="center")
-    ax.text(.07, -.15, "0", color=GRAY, fontsize=8)
-    # 角标位于圆内部，表示端点与中点方向之间的测地距离。
-    for start, end in ((-PI / 2, 0), (-PI, -PI / 2)):
-        theta = np.linspace(start, end, 80)
-        ax.plot(.43 * np.sin(theta), .43 * np.cos(theta), color=GRAY, lw=.6)
-    ax.text(-.43, .50, r"$\alpha$", ha="center", va="center")
-    ax.text(-.46, -.50, r"$\pi-\alpha$", ha="center", va="center")
-    ax.text(.88, .70, "1", color=TEAL)
-    ax.text(-1.06, .61, "2", color=ORANGE)
-    ax.text(.88, -.76, "3", color=PURPLE)
-    ax = fig.add_axes([.10, .064, .80, .420])
-    fig.text(.06, .515, "(b)  Integrated error curve", fontsize=9.5)
-    ax.set_aspect("equal")
-    ax.set_xlim(-2.06, 1.06)
-    ax.set_ylim(-.76, 2.84)
-    ax.axis("off")
-    # 简化坐标轴保留尺度；路径端点及积分关系在图内直接标出。
-    arrow(ax, (-1.83, -.63), (.70, -.63), GRAY, .6, 5)
-    arrow(ax, (-1.83, -.63), (-1.83, 2.70), GRAY, .6, 5)
-    ax.text(.79, -.63, r"$\Omega r_y$", ha="left", va="center", fontsize=9.5)
-    ax.text(-1.83, 2.84, r"$\Omega r_z$", ha="center", fontsize=9.5)
-    for j, (_, _, _, path) in enumerate(segments):
-        ax.plot(path[:, 0], path[:, 1], color=COLORS[j], lw=TRAJECTORY_LW, solid_capstyle="round")
-        direction_arrow(ax, path, .57 if j != 1 else .27, COLORS[j])
-    for point in (segments[0][3][0], segments[0][3][-1],
-                  segments[1][3][-1], residual):
-        ax.scatter(*point, s=POINT_SIZE, color=INK, linewidths=0, zorder=8)
-    midpoint = segments[1][3][len(segments[1][3]) // 2]
-    ax.scatter(*midpoint, s=POINT_SIZE, color=INK, linewidths=0, zorder=8)
-    arrow(ax, midpoint, midpoint + [-.58, 0], INK, .85, 8)
-    ax.text(midpoint[0], midpoint[1] + .26, r"$\mathbf{n}(L/2)=\mathbf{v}$",
-            va="center", ha="center")
-    arrow(ax, (0, 0), residual, INK, .9, 8)
-    ax.text(residual[0] / 2, -.25, r"$\mathbf{R}$", ha="center", va="center")
-    ax.text(.14, -.02, r"$\mathbf{r}(0)=0$", va="center")
-    ax.text(residual[0] - .15, -.02, r"$\Omega\mathbf{r}(T)$",
-            ha="right", va="center")
-    ax.text(.43, .65, "1", color=TEAL)
-    ax.text(.76, 1.57, "2", color=ORANGE)
-    ax.text(-1.40, .65, "3", color=PURPLE)
-    fig.text(.5, .023, r"$\mathrm{d}(\Omega\mathbf{r})/\mathrm{d}\tau=\mathbf{n}(\tau)$",
-             ha="center", fontsize=9.5)
-    save(fig, output, "residual_geometry")
-
-
-def midpoint_envelope(output):
-    c = 7 * PI / 6
-    fig, axes = plt.subplots(2, 1, figsize=(3.4, 4.4))
-    fig.subplots_adjust(left=.17, right=.95, bottom=.209, top=.88, hspace=.66)
-    fig.text(.5, .98, r"$c=7\pi/6,\quad \beta\in\{\alpha,\pi-\alpha\}$",
-             ha="center", va="top", fontsize=9.5)
-    for ax, beta, title in zip(axes, (PI / 2, 11 * PI / 12),
-                               ("(a)  Uncapped envelope", "(b)  Capped envelope")):
-        # 上界均为分段直线，取两端点和三条直线的交点即可精确画出包络。
-        t = np.sort([0, c, (c - beta) / 2, PI - beta, c - PI])
-        envelope = np.minimum.reduce((beta + t, c - t, np.full_like(t, PI)))
-        ax.plot(t / PI, (beta + t) / PI, color=TEAL, lw=1.15,
-                ls=(0, (5, 2.3)), label=r"$\beta+t$")
-        ax.plot(t / PI, (c - t) / PI, color=ORANGE, lw=1.15,
-                ls=(0, (1.5, 1.8)), label=r"$c-t$")
-        ax.axhline(1, color=PURPLE, lw=1.15, ls=(0, (5, 1.5, 1, 1.5)),
-                   label=r"$\pi$")
-        ax.plot(t / PI, envelope / PI, color=INK, lw=1.55,
-                label=r"$\min\{\beta+t,c-t,\pi\}$")
-        ax.fill_between(t / PI, 0, envelope / PI, color="#E4EBEE", zorder=0)
-        ax.set_title(title, loc="left", fontsize=9.5, pad=6)
-        ax.set_xlim(0, c / PI)
-        ax.set_ylim(0, 2.17)
-        ax.set_yticks([0, 1, 2], ["0", "1", "2"])
-        ax.set_xticks([0, .5, 1, 7 / 6], ["0", r"$1/2$", "1", r"$7/6$"])
-        ax.set_xlabel(r"Half-segment time $t/\pi$", labelpad=3)
-        ax.set_ylabel(r"Distance bound / $\pi$", labelpad=4)
-        ax.tick_params(pad=2)
-        relation = r"$\beta=\pi/2,\quad c+\beta<2\pi$" if beta < PI * .6 else \
-                   r"$\beta=11\pi/12,\quad c+\beta>2\pi$"
-        ax.text(.025, 2.02, relation, va="top")
-        if beta + c > 2 * PI:
-            lo, hi = PI - beta, c - PI
-            ax.scatter([lo / PI, hi / PI], [1, 1], s=11, color=INK, zorder=7)
-            # 直接标在平台上方，避免引线看起来像额外的距离界。
-            ax.text((lo + hi) / (2 * PI), 1.30, r"$\pi$ plateau",
-                    fontsize=8.5, ha="center", va="bottom")
-        else:
-            switch = (c - beta) / 2
-            ax.scatter(switch / PI, (c + beta) / (2 * PI), s=11, color=INK, zorder=7)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(.5, .005),
-               frameon=False, ncol=2, fontsize=9, handlelength=2.2,
-               columnspacing=1.7, handletextpad=.65, labelspacing=.45)
-    save(fig, output, "midpoint_envelope")
-
-
-def short_corpse(output):
-    angle = PI / 3
-    segments = family(angle)
-    fig = plt.figure(figsize=(3.4, 4.6))
-    ax = fig.add_axes([.18, .69, .77, .230])
-    fig.text(.06, .95, "(a)  Short-CORPSE control", fontsize=9.5)
-    switches = np.array([0, PI / 3, 2 * PI, 7 * PI / 3])
-    for j, value in enumerate((1, -1, 1)):
-        ax.plot(switches[j:j+2] / PI, [value, value], color=COLORS[j], lw=TRAJECTORY_LW, solid_capstyle="round")
-        ax.text((switches[j] + switches[j+1]) / (2 * PI), value + .18,
-                str(j + 1), ha="center", va="bottom", color=COLORS[j])
-    for x in switches[1:-1] / PI:
-        ax.plot([x, x], [-1, 1], color=GRAY, lw=.7)
-    ax.axhline(0, color=LIGHT, lw=.7, zorder=0)
-    ax.set(xlim=(0, 7 / 3), ylim=(-1.4, 1.75),
-           xlabel=r"$\Omega t/\pi$", ylabel=r"$u_x/\Omega$")
-    ax.set_xticks(switches / PI, ["0", r"$1/3$", "2", r"$7/3$"])
-    ax.set_yticks([-1, 1], ["−1", "+1"])
-    ax.text(7 / 6, .10, r"$u_y=0$",
-            ha="center", va="bottom")
-
-    ax = fig.add_axes([.18, .16, .77, .375])
-    fig.text(.06, .565, "(b)  Closed error curve", fontsize=9.5)
-    # 与上图两侧对齐，同时保持圆弧在两个方向上的单位长度相同。
-    ax.set_aspect("equal", adjustable="datalim")
-    for j, (_, _, _, path) in enumerate(segments):
-        ax.plot(path[:, 0], path[:, 1], color=COLORS[j], lw=TRAJECTORY_LW, solid_capstyle="round")
-        direction_arrow(ax, path, (.72, .50, .28)[j], COLORS[j])
-    for point in (segments[0][3][0], segments[0][3][-1], segments[1][3][-1]):
-        ax.scatter(*point, s=POINT_SIZE, color=INK, linewidths=0, zorder=8)
-    arrow(ax, (0, 0), (0, .5), TEAL, .85, 7, zorder=7)
-    arrow(ax, (0, 0), (0, -.5), PURPLE, .85, 7, zorder=7)
-    ax.text(.34, .18, r"$\mathbf{n}(0)$", color=TEAL, va="center")
-    ax.text(.15, -.40, r"$\mathbf{n}(L)$", color=PURPLE, va="center")
-    ax.text(.67, .65, "1", color=TEAL)
-    ax.text(1.13, 2.12, "2", color=ORANGE)
-    ax.text(-.79, .65, "3", color=PURPLE)
-    ax.text(.04, .91, r"$r_x=0$", color=INK, transform=ax.transAxes, va="center")
-    ax.set(ylim=(-.67, 3.0),
-           xlabel=r"$\Omega r_y$", ylabel=r"$\Omega r_z$")
-    ax.set_xticks([-2, -1, 0, 1, 2])
-    ax.set_yticks([0, 1, 2])
-    ax.axhline(0, color=LIGHT, lw=.6, zorder=0)
-    fig.text(.5, .022, r"$\mathbf{r}(0)=\mathbf{r}(T)=0$", ha="center", fontsize=9.5)
-    save(fig, output, "short_corpse_geometry")
-
-
-def build(output):
-    output.mkdir(parents=True, exist_ok=True)
-    style()
-    residual_geometry(output)
-    midpoint_envelope(output)
-    short_corpse(output)
-    print("Created residual_geometry, midpoint_envelope, short_corpse_geometry in", output)
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path,
-                        default=Path(__file__).resolve().parent / "assets")
-    build(parser.parse_args().output_dir)
+    build()

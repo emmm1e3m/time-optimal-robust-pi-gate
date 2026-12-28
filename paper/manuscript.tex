@@ -19,6 +19,8 @@
 \renewcommand{\articletype}[1]{\noindent{\small\sffamily\MakeUppercase{#1}}\par\vspace{1em}}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
 \newcommand{\dd}{\mathrm{d}}
 \newcommand{\nvec}{\mathbf n}
 \newcommand{\rvec}{\mathbf r}
@@ -33,7 +35,7 @@
 
 \articletype{Paper}
 
-\title{Time cost of first-order detuning compensation for~qubit~\texorpdfstring{$\pi$}{pi}~gates}
+\title{Minimum detuning sensitivity of transverse qubit~rotations~at~fixed~duration}
 \author{Tingyu Zhang$^1$ and Yan Cen$^{1,*}$}
 
 \affil{$^1$Department of Physics, Fudan University, Shanghai, China}
@@ -45,914 +47,864 @@
 \keywords{quantum optimal control, composite pulses, quasistatic detuning errors, quantum speed limits}
 
 \begin{abstract}
-Quantum computing and sensing require accurate qubit rotations within
-a finite coherence time. Compensating for a frequency mismatch between
-the drive and the qubit can prolong a rotation and increase decoherence. We determine the minimum time
-required for a given degree of detuning compensation in a full
-$\pi$ gate about a prescribed transverse axis. The gate must interchange
-the basis states with the correct relative phase for arbitrary
-superpositions. For static detuning,
-the quadratic coefficient of average gate infidelity near resonance
-measures the sensitivity of the gate. Under a bound on the total
-transverse drive amplitude, we derive its minimum at every duration
-from the shortest resonant gate to complete first-order cancellation.
-If the shortest resonant gate takes time $T_\pi$, the minimum time
-to halve its sensitivity is approximately $1.70T_\pi$. The coefficient first vanishes
-at $7T_\pi/3$, establishing short-CORPSE as the fastest pulse that
-cancels the linear response of the propagator. Even with arbitrary
-amplitude and phase modulation, only pulses from a known single-axis
-three-segment family attain the bound on this interval. For symmetric quasistatic
-detuning and independent weak Markovian dissipation with drive-independent
-rates, the duration minimizing the leading-order gate error jumps from
-approximately $2.047T_\pi$ to $T_\pi$ as the relative cost of dissipation
-increases.
+Extending a qubit gate can increase its sensitivity to static detuning even when
+the pulse is optimized. We study rotations through $0<\theta\le\pi$ about a
+prescribed transverse axis. The drive must implement the gate exactly on
+resonance up to a global phase. Its amplitude and phase can vary arbitrarily
+subject to a magnitude bound $\Omega$. At each feasible duration $T$, we
+determine the minimum coefficient of $(\delta/\Omega)^2$ in the average gate
+infidelity near zero detuning $\delta$. For $\theta<\pi$, this minimum rises
+with duration until $\Omega T=2\pi-\theta$, where it drops to the sensitivity of
+the shortest rectangular pulse. A reverse rotation through $2\pi-\theta$ first
+becomes possible at this time and implements the same gate up to a global phase.
+Allowing early completion removes the discontinuity, but improving on the
+shortest pulse still requires a duration beyond this threshold. We bound the
+accumulated error by closing short evolutions with a return pulse and by
+projecting longer trajectories onto the detuning direction at the midpoint. The
+minimum sensitivity first vanishes at the duration of the short-CORPSE composite
+pulse and remains zero thereafter. Up to and including this first cancellation,
+every fixed-duration minimizer consists of at most three constant segments at
+full amplitude along the target axis.
 \end{abstract}
 
 \section{Introduction}
+\label{sec:intro}
 
-Errors accumulated over a sequence of qubit rotations can alter the
-output probabilities of a quantum algorithm or reduce the signal
-contrast in quantum sensing. Pulse shaping can suppress systematic
-errors by modulating the amplitude and phase of the drive, but longer
-pulses increase the losses due to relaxation and pure dephasing.
-This trade-off makes
-the minimum time required to achieve a given error tolerance a central
-quantity in robust quantum control.
+A qubit can continue to accumulate a phase error after the drive has been turned
+off. A frequency offset that varies slowly compared with a gate acts
+approximately as a static detuning during that gate~\cite{krantz2019,ball2016}.
+If the output is needed at a prescribed time, an idle interval after the pulse
+contributes to the error at readout. If the output can be used as soon as the
+gate is complete, the same time specifies only a deadline. These two timing
+constraints lead to different limits on what pulse shaping can achieve.
 
-A common source of error is detuning between the drive and the qubit
-transition frequency~\cite{krantz2019,ball2016}. A slowly varying
-frequency offset is approximately constant during a gate and tilts
-the rotation axis. Composite pulses compensate for this tilt by
-arranging for the errors accumulated in successive segments to
-cancel~\cite{cummins2000,cummins2003}. By scanning the microwave
-detuning in caesium qubits, Rakreungdet~et~al.~\cite{rakreungdet2009}
-found that the standard CORPSE sequence maintained a high probability
-of population inversion over a wider range of detunings than a
-rectangular pulse. For the detuning distribution typical of their
-apparatus, however, additional decoherence during the longer sequence
-offset most of this gain.
+Comparing gates of equal duration fixes the exposure time. In a
+superconducting qubit experiment, interleaved randomized benchmarking was used to
+compare two $90$~ns implementations of an $X$ gate~\cite{huang2026}. A Gaussian
+pulse gave slightly higher fidelity on resonance, whereas the gate infidelity
+grew more slowly with detuning for the optimized pulse. To quantify how much
+further the sensitivity could be reduced, one needs a lower bound that applies to
+every waveform under the same drive constraint.
 
-The time required for compensation depends on the target operation.
-A full $\pi$ rotation about a prescribed transverse axis must
-interchange the basis states with the correct relative phase.
-A relative phase error leaves the
-transfer probability unchanged for either basis state but can reduce
-the fidelity of the output for a superposition. Huang~et~al.~\cite{huang2026}
-used interleaved randomized benchmarking to compare two implementations
-of a $90$~ns $X$ gate on a superconducting qubit. The Gaussian pulse
-gave slightly higher gate fidelity on resonance, but the gate
-infidelity grew more slowly with detuning for the optimized pulse.
-Establishing the lowest sensitivity attainable at a given duration
-requires a bound that applies to all waveforms subject to the same
-drive constraint.
+Composite rotations can cancel the linear response of the propagator to static
+detuning~\cite{cummins2000,cummins2003}. The short-CORPSE sequence achieves
+cancellation for a range of rotation angles and minimizes the duration within a
+symmetric three-pulse family~\cite{kukita2022}. The corresponding time as a
+function of angle also follows from a planar error-curve construction for a
+single drive axis~\cite{zeng2018}. Optimal-control analyses have studied
+single-axis rotations~\cite{ansel2021} and identified short-CORPSE as a candidate
+for time optimality~\cite{kukita2024}. For a $\pi$ rotation, numerical
+optimization gives a cancellation time close to $2.33$ times the shortest
+resonant gate duration~\cite{cao2024}. These results leave open whether
+modulating the drive axis can achieve cancellation sooner or reduce the residual
+error at a shorter, prescribed duration.
 
-For a maximum transverse drive amplitude $\Omega$, a rectangular pulse
-implements the shortest resonant $\pi$ gate in time $T_\pi=\pi/\Omega$.
-The short-CORPSE pulse cancels the first-order response to detuning
-in $7T_\pi/3$~\cite{cummins2003} and is time optimal within a symmetric
-three-pulse family~\cite{kukita2022}. Optimal-control studies have addressed
-selective and robust single-axis rotations~\cite{ansel2021}.
-Kukita~et~al.~\cite{kukita2024} identified short-CORPSE as a
-time-optimal candidate. Their integral for the cancellation condition
-also gives the residual response of the same family at shorter durations. Numerical optimization yielded a
-first-order robust $X$ gate of duration close to
-$2.33T_\pi$~\cite{cao2024}. Time bounds for robust
-identity cycles~\cite{balada2026} and inversion of a specified
-state~\cite{vandamme2017} involve different target constraints.
-For the full $\pi$ gate, the possibility of faster partial or complete
-compensation through modulation of the drive axis remained open.
+For each feasible duration, we minimize detuning sensitivity over drives that
+implement the prescribed qubit gate exactly on resonance. The sensitivity is the quadratic
+coefficient of average gate infidelity in the normalized detuning. The drive
+bounds the turning speed of the detuning direction in the ideal rotating
+frame~\cite{zeng2019,poggi2024}. For short gates, the endpoint of this direction
+alone loses information about the rotation. Appending a known return pulse lets
+us use the phase of the full evolution to bound the error. For longer gates, a
+projection at the midpoint suffices. Both bounds allow nonplanar paths, yet
+equality up to the first cancellation forces the drive to stay on the target
+axis.
 
-For static detuning $\delta$, we quantify sensitivity by the coefficient
-of $(\delta/\Omega)^2$ in the expansion of the average gate infidelity
-near resonance~\cite{poggi2024}. In the frame
-of the ideal gate, the time integral of the detuning direction gives
-the first-order error vector, whose squared norm determines this
-coefficient~\cite{zeng2018,zeng2019,poggi2024}. A transverse $\pi$ rotation
-reverses the detuning direction, and the drive amplitude bounds its
-angular speed. Projecting the error vector onto the detuning direction
-at the midpoint of the gate yields a lower bound on the sensitivity
-even for nonplanar trajectories. We prove that the single-axis
-three-segment family connecting the rectangular pulse to short-CORPSE
-attains this bound at every duration from $T_\pi$ to $7T_\pi/3$
-and contains all minimizing controls on this interval.
+For a $90^\circ$ gate, a reverse $270^\circ$ rotation first becomes feasible at
+three times the shortest gate duration. The minimum sensitivity drops at
+precisely that time. A strict improvement over the shortest pulse requires still
+more time. This distinction also constrains pulse families that vary the angle at
+a common duration, as in parametric gate synthesis~\cite{xue2026}. When the
+duration can be chosen freely, the same bound allows us to weigh detuning
+compensation against the extra dissipative loss of a longer
+gate~\cite{abad2022,bataille2026,jeon2026}.
 
-The bound also determines the optimal degree of compensation in the
-presence of weak dissipation. Related trade-offs arise in Rydberg
-gates~\cite{bataille2026} and in the joint optimization of pulse
-shape and duration~\cite{jeon2026}. For weak Markovian relaxation
-and dephasing with drive-independent rates, the leading dissipative
-loss is proportional to the gate duration~\cite{abad2022}. When we include
-quasistatic detuning, a critical noise ratio emerges at which the
-rectangular pulse and a partially compensated pulse of duration
-approximately $2.047T_\pi$ have the same leading-order gate error.
-Even the minimum error at every intermediate duration is higher.
-As the relative cost of dissipation increases through this threshold,
-the optimal duration therefore jumps directly to $T_\pi$.
-
-\section{Control model and the time cost of detuning compensation}
+\section{Minimum sensitivity at fixed duration}
 \label{sec:model}
 
-In this section we define the detuning sensitivity of a full $\pi$ gate
-and give its lower bound as a function of gate duration. Three pulses
-of equal duration illustrate how the requirements for population
-inversion and for a full gate differ.
+\subsection{Control constraint and gate fidelity}
+\label{sec:controls}
 
-The controls are the two transverse components of the drive. A change
-in phase alters the subsequent Hamiltonian without applying an
-additional instantaneous gate. We allow arbitrary phase changes,
-reduced amplitudes and intervals of zero drive. There is no independent
-longitudinal control. The unknown detuning is constant during each gate,
-and the controls are independent of it. With $\hbar=1$
-and Pauli matrices of eigenvalues $\pm1$, the
-propagator obeys
+With $\hbar=1$ and Pauli matrices $\sigmavec=(\sigma_x,\sigma_y,\sigma_z)$, the
+propagator at static detuning $\delta$ obeys
 \begin{equation}
- \begin{aligned}
- \dot U_\delta(t)&=-iH_\delta(t)U_\delta(t),\qquad U_\delta(0)=I,\\
- H_\delta(t)&=\frac{u_x(t)\sigma_x+u_y(t)\sigma_y+\delta\sigma_z}{2}.
- \end{aligned}
+ \dot U_\delta(\tau)=-\frac{i}{2}
+ \bigl[u_x(\tau)\sigma_x+u_y(\tau)\sigma_y+\delta\sigma_z\bigr]U_\delta(\tau),
+ \qquad U_\delta(0)=I.
  \label{eq:dynamics}
 \end{equation}
-The real controls $u=(u_x,u_y)$ are measurable and satisfy
+The real controls are measurable, independent of $\delta$ and subject to a common
+peak constraint
 \begin{equation}
- u_x(t)^2+u_y(t)^2\le\Omega^2
- \quad\text{for almost every }t,
+ u_x(\tau)^2+u_y(\tau)^2\le\Omega^2
+ \quad\text{a.e. on }[0,T],\qquad \Omega>0.
  \label{eq:disk}
 \end{equation}
-where $\Omega>0$ is the fixed maximum drive amplitude.
+A phase change alters the subsequent drive direction without applying an
+instantaneous gate. We allow abrupt changes, reduced amplitudes and intervals of
+zero drive. There is no independent longitudinal control.
 
-Let $R_x(\theta)=\exp(-i\theta\sigma_x/2)$. At zero detuning we
-require the full nominal gate
+We choose $x$ along the prescribed transverse axis and require the full resonant
+gate
 \begin{equation}
- U_0(T)=\pm R_x(\pi).
+ U_0(T)=\pm R_x(\theta),\qquad
+ R_x(\theta)=\exp(-i\theta\sigma_x/2),\qquad 0<\theta\le\pi .
  \label{eq:target}
 \end{equation}
-The sign allows an overall phase. This operator identity fixes the
-gate's action on every input state, so matching a single state
-transfer is insufficient.
+This fixes the action on all input states, including relative phases of
+superpositions. The two signs account for the global phase in $\mathrm{SU}(2)$. A
+constant rotation of both control axes about $z$ preserves the disk constraint
+and the detuning term. It conjugates the target and the actual gate by the same
+unitary, leaving their average fidelity unchanged. Angles between $\pi$ and
+$2\pi$ are covered by reversing the axis and taking the complementary angle.
 
-To express the first-order detuning residual geometrically, set
-$\sigmavec=(\sigma_x,\sigma_y,\sigma_z)$ and define
+Write $L=\Omega T$, $t=\Omega\tau$ and $U(t)=U_0(t/\Omega)$. From now on $u(t)$
+denotes the drive in units of $\Omega$ in this dimensionless time. Define the
+detuning direction in the frame of the nominal evolution and its integrated
+residual~\cite{zeng2018,zeng2019,piliouras2026} by
 \begin{equation}
- \begin{aligned}
- \nvec(t)\cdot\sigmavec&=U_0(t)^\dagger\sigma_zU_0(t),\\
- \rvec(t)&=\int_0^t\nvec(t')\,\dd t'.
- \end{aligned}
+ \nvec(t)\cdot\sigmavec=U(t)^\dagger\sigma_z U(t),\qquad
+ \Rvec=\int_0^L\nvec(t)\,\dd t.
  \label{eq:curve}
 \end{equation}
-The unit vector $\nvec(t)$ is the detuning direction in the ideal
-rotating frame, and $\rvec(t)$ accumulates that direction over time.
-This is the error-curve representation used in geometric robust
-control~\cite{zeng2019,piliouras2026}. In the interaction picture of
-$U_0(t)$, the perturbation is $\delta\,\nvec(t)\cdot\sigmavec/2$.
-Its time integral gives the first-order response
+For $f=\delta/\Omega$, the interaction-picture perturbation is
+$f\nvec(t)\cdot\sigmavec/2$. Integration gives the relative propagator
 \begin{equation}
- \left.\partial_\delta U_\delta(T)\right|_0
- =-\frac{i}{2}U_0(T)\,\rvec(T)\cdot\sigmavec.
+ V_f=U_0(T)^\dagger U_{\Omega f}(T)
+ =I-\frac{if}{2}\Rvec\cdot\sigmavec+O(f^2).
  \label{eq:variation}
 \end{equation}
-Thus the endpoint displacement $\rvec(T)$ determines the full
-first-order response. Canceling that response is equivalent to closing
-the error curve, $\rvec(T)=0$. Xue and Deng~\cite{xue2026} used this
-closure condition to construct a family of detuning-robust $R_x(\theta)$
-gates by varying the rotation angle at fixed pulse duration.
-
-Unitary conjugation preserves the Pauli inner product, so $|\nvec|=1$
-and the error curve has unit speed, $|\dot\rvec|=1$.
-Let $\mathbf a_0,\mathbf b_0,\nvec$ be the orthonormal vectors obtained
-by conjugating $\sigma_x,\sigma_y,\sigma_z$, respectively. The
-commutator in the derivative of equation~\eqref{eq:curve} yields
+Hence $\Rvec=0$ is equivalent to cancellation of the linear response of the full
+propagator to detuning. The sensitivity of a waveform is the coefficient of $f^2$
+in the infidelity averaged uniformly over pure input
+states~\cite{bowdrey2002,nielsen2002},
 \begin{equation}
- \dot\nvec=u_x\mathbf b_0-u_y\mathbf a_0,\qquad
- |\dot\nvec|=\sqrt{u_x^2+u_y^2}\le\Omega
- \quad\text{a.e.}
- \label{eq:speed}
-\end{equation}
-Writing $\ez$ for the unit vector along $z$, the target imposes
-\begin{equation}
- \nvec(0)=\ez,\qquad \nvec(T)=-\ez.
- \label{eq:antipodes}
-\end{equation}
-The shortest path on the unit sphere between these antipodal
-directions has length $\pi$. Since the direction turns at speed no
-greater than $\Omega$, every admissible gate requires $\Omega T\ge\pi$. A rectangular
-pulse at maximum amplitude attains this shortest nominal gate time,
-$T_\pi=\pi/\Omega$.
-For bounded measurable controls, $U_0$ and $\nvec$ are Lipschitz,
-$\rvec\in W^{2,\infty}$, and the differential identities hold almost
-everywhere. In particular, the model permits self-intersections of the
-error curve and discontinuous changes in its curvature at pulse
-switches.
-
-Define $L=\Omega T$ and rescale time by $\tau=\Omega t$, retaining
-$\nvec$ for the rescaled direction. The dimensionless residual is
-\begin{equation}
- \Rvec=\int_0^L\nvec(\tau)\,\dd\tau=\Omega\rvec(T).
- \label{eq:rescaled-error}
-\end{equation}
-
-For a fixed admissible control $u$, let $f=\delta/\Omega$ be the
-dimensionless detuning and $F_{\rm avg}$ the fidelity averaged over
-all pure input states~\cite{bowdrey2002,nielsen2002}. The sensitivity
-$\chi[u]$ is the coefficient of $f^2$ in the small-detuning expansion
-of the average gate infidelity. In terms of the relative propagator
-$V_f$ and the dimensionless residual $\Rvec$,
-\begin{equation}
- \begin{aligned}
- V_f&=U_0(T)^\dagger U_{\Omega f}(T),\\
- F_{\rm avg}[u;f]&=\frac{|\operatorname{Tr}V_f|^2+2}{6},\\
- \chi[u]&=\lim_{f\to0}\frac{1-F_{\rm avg}[u;f]}{f^2}
-          =\frac{|\Rvec|^2}{6}.
- \end{aligned}
+ F_{\rm avg}[u;f]=\frac{|\operatorname{Tr}V_f|^2+2}{6},\qquad
+ \chi[u]=\lim_{f\to0}\frac{1-F_{\rm avg}[u;f]}{f^2}=\frac{|\Rvec|^2}{6}.
  \label{eq:sensitivity}
 \end{equation}
-To obtain the last equality, write $V_f=wI-i\mathbf b\cdot\sigmavec$
-with real $w,\mathbf b$. Equation~\eqref{eq:variation} gives
-$\mathbf b=f\Rvec/2+O(f^2)$, and $w^2+|\mathbf b|^2=1$ gives
-$1-F_{\rm avg}=2|\mathbf b|^2/3$. Thus minimizing the residual at a
-given duration minimizes the detuning sensitivity. In the propagator
-fidelity convention of Poggi~et~al.~\cite{poggi2024}, $\chi_U$ is the coefficient
-of $\delta^2$ in $1-|\operatorname{Tr}V_f|^2/4$, so
-$\chi=2\Omega^2\chi_U/3$.
+Indeed, writing $V_f=wI-i\mathbf b\cdot\sigmavec$ with real $w,\mathbf b$ gives
+$w^2+|\mathbf b|^2=1$ and $\mathbf b=f\Rvec/2+O(f^2)$. Thus $1-F_{\rm
+avg}=2|\mathbf b|^2/3$. In the propagator fidelity convention
+of~\cite{poggi2024}, the coefficient $\chi_U$ of $\delta^2$ in
+$1-|\operatorname{Tr}V_f|^2/4$ satisfies $\chi=2\Omega^2\chi_U/3$.
 
-\begin{theorem}[Minimum detuning residual]
+\subsection{Two endpoints for one gate}
+\label{sec:endpoints}
+
+The two endpoints in equation~\eqref{eq:target} first become reachable at
+different times unless $\theta=\pi$. To see this, represent $U=wI-i\mathbf
+b\cdot\sigmavec$ by the unit four-vector $(w,\mathbf b)$. Multiplication by a
+unitary preserves its Euclidean norm, so the speed on the unit three-sphere is
+$|u|/2\le1/2$. Write
+\begin{equation}
+ h=\theta/2,\qquad S=\sin h,\qquad D=2\pi-\theta .
+ \label{eq:angles}
+\end{equation}
+The distances from $I$ to $+R_x(\theta)$ and $-R_x(\theta)$ are $h$ and $\pi-h$,
+respectively. The corresponding shortest durations are
+\begin{equation}
+ T_{\rm fast}=\theta/\Omega,\qquad T_{\rm rev}=D/\Omega,\qquad
+ T_{\rm fast}+T_{\rm rev}=2T_\pi,\quad T_\pi=\pi/\Omega .
+ \label{eq:thresholds}
+\end{equation}
+Rectangular pulses of signed angles $\theta$ and $-D$ attain the two times. In
+particular, $R_x(-D)=-R_x(\theta)$. Slowing down the first pulse makes every
+$L\ge\theta$ feasible.
+
+Let $\mathcal U_{\theta,L}$ be the controls satisfying equations~\eqref{eq:disk}
+and~\eqref{eq:target} at exactly $T=L/\Omega$. Define
+\begin{equation}
+ \chi_{\min}(\theta,L)=\inf_{u\in\mathcal U_{\theta,L}}\chi[u],
+ \qquad k=\arcsin(S/2),\qquad L_*=2\pi+\theta-4k .
+ \label{eq:optimum}
+\end{equation}
+
+\begin{theorem}[Minimum sensitivity and optimal pulses]
 \label{thm:gate}
-For each fixed $L\in[\pi,7\pi/3]$, among all controls satisfying
-the amplitude bound~\eqref{eq:disk} and the nominal gate condition~\eqref{eq:target},
+For every $0<\theta\le\pi$ and $L\ge\theta$, the infimum is attained and
 \begin{equation}
- \boxed{\min_u|\Rvec|=g(L),\qquad
- g(L)=4\cos\frac{L-\pi}{4}-2.}
- \label{eq:residual-minimum}
-\end{equation}
-Apart from changes on sets of measure zero, all attaining controls have
-$u_y=0$ and consist of the successive values
-$u_x=+\Omega,-\Omega,+\Omega$, or their overall negative, with durations
-\begin{equation}
- \frac{1}{\Omega}(a,2a+\pi,a),\qquad
- a=\frac{L-\pi}{4}.
- \label{eq:family-durations}
-\end{equation}
-At $L=\pi$ the two outer segments have zero duration.
-\end{theorem}
-
-The minimum residual decreases from $2$ at $L=\pi$ to zero at
-$L=7\pi/3$. By equation~\eqref{eq:sensitivity}, the minimum quadratic
-coefficient in the average gate infidelity is
-
-\begin{equation}
- \boxed{\chi_{\min}(L)=\frac{g(L)^2}{6}
- =\frac16\left[4\cos\frac{L-\pi}{4}-2\right]^2.}
+ \boxed{\sqrt{6\chi_{\min}(\theta,L)}=
+ \begin{cases}
+  4\sin\bigl((L+\theta)/4\bigr)-2S,& \theta\le L<D,\\
+  4\sin\bigl((2\pi+\theta-L)/4\bigr)-2S,&D\le L\le L_*,\\
+  0,&L>L_* .
+ \end{cases}}
  \label{eq:main}
 \end{equation}
+Up to and including $L_*$, table~\ref{tab:pulses} gives every minimizing control
+up to changes on sets of measure zero. For $\theta=\pi$ one may also reverse all
+the signs. With the endpoint restricted to $+R_x(\theta)$, the first formula and
+its pulse extend to $L=D$. The earliest first-order cancellation occurs at
+$T_*=L_*/\Omega$.
+\end{theorem}
+The proofs for $L<D$ and $L\ge D$ are given in sections~\ref{sec:short}
+and~\ref{sec:long}, respectively.
 
-Figure~\ref{fig:sensitivity-frontier} plots this bound against
-$T/T_\pi=L/\pi$. At a fixed duration the curve gives the lowest
-sensitivity, attained by the pulses in equation~\eqref{eq:family-durations}.
-Conversely, suppose the detuning sensitivity must not exceed
-$\chi_{\rm tol}\in[0,2/3]$. The horizontal coordinate at which the
-line $\chi=\chi_{\rm tol}$ intersects the curve gives the shortest
-normalized duration that meets this requirement.
+\begin{table}[!htb]
+\centering
+\caption{Optimal pulses up to the first cancellation at $L=L_*$. Here $L=\Omega T$ and $D=2\pi-\theta$. Each signed angle $\alpha$ specifies a drive of sign $\operatorname{sgn}\alpha$ along the target axis for $|\alpha|/\Omega$ at full amplitude. Omit zero angles. For $\theta=\pi$, use the second row or reverse all its angles and the endpoint sign.}
+\label{tab:pulses}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Duration & Parameter & Signed angles in time order & Endpoint\\
+\midrule
+$\theta\le L<D$ & $a=(L-\theta)/4$ & $(-a,\,\theta+2a,\,-a)$ & $+R_x(\theta)$\\
+$D\le L\le L_*$ & $a=(L-D)/4$ & $(a,\,-D-2a,\,a)$ & $-R_x(\theta)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Both rows are three-segment rotations of the type studied in~\cite{kukita2024}.
+In the notation of the cancellation integral in appendix D of that work, the
+positive switching angle is $\Theta_{\rm SB}=(L+\theta_f)/4$. Before imposing
+cancellation, the integral is $4\sin\Theta_{\rm SB}-2\sin(\theta_f/2)$. Taking
+$\theta_f=\theta$ gives the first branch. Taking $\theta_f=D$ and reversing the
+axis gives the second, using $\sin((L+D)/4)=\sin((2\pi+\theta-L)/4)$.
+Theorem~\ref{thm:gate} gives the minimum over both transverse controls without
+imposing an axis, a pulse symmetry or a number of switches on the drive.
+
+The fastest pulse has sensitivity $\chi_0=2S^2/3$. For $\theta<\pi$, the first
+branch increases strictly with $L$. At $D$ the reverse rectangular pulse becomes
+feasible and the minimum drops back to $\chi_0$. The left limit and the size of
+the drop are
+\begin{equation}
+ \chi_{\min}(\theta,D^-)=\frac{(4-2S)^2}{6},\qquad
+ \chi_{\min}(\theta,D^-)-\chi_{\min}(\theta,D)=\frac83(1-S).
+ \label{eq:jump}
+\end{equation}
+The second branch then decreases strictly to zero. At $\theta=\pi$ the initial
+branch is empty and $T_*=7T_\pi/3$. The pulse at $T_*$ is
+short-CORPSE~\cite{cummins2003}.
+
+Figure~\ref{fig:sensitivity-frontier}(a) illustrates the distinction for
+$X_{\pi/2}=R_x(\pi/2)$. At $1.5T_\pi$ the positive endpoint is still reachable,
+with optimal angles $(-45^\circ,180^\circ,-45^\circ)$ and sensitivity
+$(4-\sqrt2)^2/6\simeq1.11438$. The reverse $270^\circ$ pulse takes exactly as
+long and has sensitivity $1/3$. The open circle marks the limit of the minimum
+from shorter durations. The pulse at this value remains feasible but loses
+optimality. If we may finish early, the shortest pulse already attains $1/3$ at
+$0.5T_\pi$. Figure~\ref{fig:sensitivity-frontier}(b) shows how the interval
+between the two rectangular pulses shrinks as $\theta$ increases.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.84\linewidth]{detuning_frontier.pdf}
+\includegraphics[width=\linewidth]{detuning_frontier.pdf}
 \caption{\frontieronlycaption}
 \label{fig:sensitivity-frontier}
 \end{figure}
+\FloatBarrier
 
-\begin{samepage}
-At $T=2T_\pi$ and peak amplitude $\Omega$, the minimum gate
-sensitivity is $\chi_{\min}(2\pi)\simeq0.114$. Two inversion pulses
-under the same constraints both give $\chi=2/3$, with the quadratic
-gate error arising entirely from phase in one case and population in
-the other.
-Let
-$S(f)=\langle1|U_{\Omega f}(T)|0\rangle$ be the transfer amplitude,
-$P=|S|^2$ the transfer probability and $\varphi=\arg[S(f)/S(0)]$
-the phase shift relative to resonance. Since
-$S(f)/S(0)=\langle0|V_f|0\rangle=w-i b_z$, the gate error separates as
+\section{Geometric bounds and optimal pulses}
+\label{sec:geometry}
+
+\subsection{What the endpoint directions determine}
+\label{sec:projection}
+
+The curve $\int_0^t\nvec(s)\,\dd s$ has unit speed and ends at $\Rvec$. Its
+tangent can turn only as fast as the drive permits. Indeed, let $\mathbf
+a_0,\mathbf b_0,\nvec$ denote the orthonormal frame obtained by conjugating the
+three Pauli matrices as in equation~\eqref{eq:curve}. The commutator with the
+nominal Hamiltonian gives
 \begin{equation}
- \begin{aligned}
- 1-F_{\rm avg}&=\frac23\bigl(1-P+P\sin^2\varphi\bigr),\\
- 1-P&=b_x^2+b_y^2,\qquad P\sin^2\varphi=b_z^2 .
- \end{aligned}
- \label{eq:population-phase}
+ \nvec'=u_x\mathbf b_0-u_y\mathbf a_0,\qquad
+ |\nvec'|=|u|\le1,\qquad
+ \nvec(0)=\ez,\quad \nvec(L)=\ez\cos\theta+\mathbf e_y\sin\theta.
+ \label{eq:speed}
 \end{equation}
-The phase term equals $(\operatorname{Re}S)^2$ and thus extends
-continuously to $S=0$. The transverse and longitudinal components of
-$\Rvec$ determine the respective quadratic coefficients through
-$\mathbf b=f\Rvec/2+O(f^2)$. For basis-state inversion, first-order
-robustness up to an overall phase requires $1-P=O(f^4)$, or equivalently
-that both transverse components of $\Rvec$ vanish. A first-order
-robust gate also requires $\Rvec\cdot\ez=0$.\par
-\end{samepage}
+For bounded measurable controls the evolution and $\nvec$ are absolutely
+continuous. All differential identities hold almost everywhere. Single-axis
+pulses give planar error curves, for which curvature bounds yield sharp length
+estimates~\cite{kim2013,zeng2018}. Two drive components allow nonplanar curves,
+which also arise in spatial reachability problems with bounded
+curvature~\cite{sussmann1995,bae2025,bae2026}.
 
-One of the shortest pulses for first-order robust state
-inversion~\cite{vandamme2017} consists of rotations through $3\pi/2$
-about $x$ and $\pi/2$ about $-x$. Integration of the detuning direction
-gives $\Rvec=-2\ez$. The population error is therefore $O(f^4)$,
-whereas the phase term has unit quadratic coefficient. The resulting
-gate sensitivity is $\chi=2/3$.
+Both signs in equation~\eqref{eq:target} give the same $\nvec(L)$. In contrast,
+the entire path $\nvec(t)$ determines the nominal evolution uniquely. If $U_1$
+and $U_2$ generate that path, $W=U_1U_2^\dagger$ commutes with $\sigma_z$ and is
+diagonal. Since both transverse Hamiltonians have zero diagonal, $W'=-iH_1
+W+iWH_2$ has zero diagonal. Thus $W=I$ by the initial condition. This uniqueness
+of the transverse lift allows us to recover the control from an equality
+trajectory.
 
-The two quadratic coefficients are interchanged for the Levitt
-composite pulse~\cite{levitt1979,jones2004}. The enhanced population
-transfer observed for this pulse in cold-atom Raman
-experiments~\cite{butts2013} is accompanied in the two-level model
-by a detuning-dependent transfer phase~\cite{saywell2018}.
-
-Let $(\theta)_j$ denote a rectangular pulse with nominal rotation
-angle $\theta$ about axis $j$. Shifting all three drive phases by
-$-\pi/2$ aligns the nominal rotation axis of the Levitt pulse with $x$.
-Writing the segments in chronological order gives
+A first bound follows by projecting the tangents onto $\vvec=\nvec(L/2)$, as in
+the proof of Schur's comparison theorem~\cite{sullivan2008}. The spherical
+distance $d_S(\mathbf p,\mathbf q)=\arccos(\mathbf p\cdot\mathbf q)$ between unit
+vectors is at most the intervening path length. For $\theta<L<D$,
+$d_S(\nvec(t),\vvec)\le|t-L/2|<\pi$, so
 \begin{equation}
- (\pi/2)_x\,(\pi)_y\,(\pi/2)_x
- \quad\xrightarrow{\ \Delta\phi=-\pi/2\ }\quad
- (\pi/2)_{-y}\,(\pi)_x\,(\pi/2)_{-y}.
- \label{eq:levitt-sequence}
+ |\Rvec|\ge\vvec\cdot\Rvec
+ \ge\int_0^L\cos(t-L/2)\,\dd t=2\sin(L/2)>2S .
+ \label{eq:coarse}
 \end{equation}
-For contiguous segments of amplitude $\Omega$, the propagator of the
-shifted sequence is $QBQ$, where
-\begin{equation}
- Q=e^{-i\pi(-\sigma_y+f\sigma_z)/4},\qquad
- B=e^{-i\pi(\sigma_x+f\sigma_z)/2}.
- \label{eq:levitt-propagators}
-\end{equation}
-Expanding to first order gives $V_f=I-if\sigma_y+O(f^2)$, so
-$\Rvec=2\mathbf e_y$. The generator of $Q$ anticommutes with $\sigma_x$, so
-$Q\sigma_x Q=\sigma_x$. Hence
-$\operatorname{Tr}(\sigma_x QBQ)=\operatorname{Tr}(\sigma_x B)$,
-and the composite pulse has the same average gate fidelity as the
-central rectangular $\pi$ pulse $B$ of duration $T_\pi$ at every
-static detuning. The transfer
-amplitudes have the same imaginary part, since
-$\operatorname{Tr}(\sigma_x U)=2i\,\operatorname{Im} S$.
-For $B$ the real part vanishes, whereas direct multiplication gives
-$\operatorname{Re}S=(1+\pi/4)f^2+O(f^4)$ for $QBQ$. The increase
-in transfer probability over $B$ is therefore $(\operatorname{Re}S)^2$
-and begins at fourth order. The sensitivity $\chi=2/3$ arises
-entirely from the population error $1-P=f^2+O(f^4)$.
-
-At $T=2T_\pi$, the pulse attaining the bound has $a=\pi/4$ and
-rotation angles $(\pi/4,3\pi/2,\pi/4)$ about $(x,-x,x)$. Its
-propagator is symmetric because each segment propagator is symmetric
-and the outer segments are identical. Consequently $S$ is purely
-imaginary and the phase term vanishes. The quadratic coefficient
-of $1-P$ is $3-2\sqrt2$, giving
-$\chi_{\min}(2\pi)=(2\sqrt2-2)^2/6$.
-
-\section{Proof of the geometric lower bound}
-\label{sec:midpoint}
-
-In this section we prove the lower bound in theorem~\ref{thm:gate}
-by projecting the first-order error vector onto the detuning direction
-at the midpoint of the gate. The proof uses only the antipodal
-endpoints and the speed constraint.
-
-Each admissible gate defines an absolutely continuous unit-vector
-curve $\nvec$ with antipodal
-endpoints and speed at most one. Its
-integral is a curve with bounded curvature~\cite{zeng2018,zeng2019,piliouras2026}.
-Figure~\ref{fig:geometry} shows these two curves for the attaining
-pulse at $T=2T_\pi$. The endpoint displacement of the integral curve
-gives the residual.
+This rules out an improvement over the fastest pulse, but the bound tends to
+$2S$ as $L$ approaches $D$ from below. To explain the jump we use the full
+endpoint $+R_x(\theta)$ and append a return pulse. Figure~\ref{fig:geometry}
+shows the projections for the two optimal paths. In (a) we use the arc midpoint
+after closing the evolution. In (b) we use the time midpoint and the distances
+to the two endpoints.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.60\linewidth]{residual_geometry.pdf}
+\includegraphics[width=\linewidth]{residual_geometry.pdf}
 \caption{\residualgeometrycaption}
 \label{fig:geometry}
 \end{figure}
+\FloatBarrier
 
-For a planar error curve, a three-arc return with reversed tangent
-appears in controllability constructions~\cite{sigalotti2006}, and
-its shortest length is $7\pi/3$~\cite{kim2013}. At a prescribed
-length, the minimum residual is the distance to the nearest reachable
-position with the reversed terminal heading in the planar Dubins
-model~\cite{cockayne1975,patsko2003}. Two transverse controls also
-admit nonplanar curves. Spatial shortest-path and reachability
-problems have additional extremals~\cite{sussmann1995,bae2025,bae2026,moser2022}.
+\subsection{Short durations and the return pulse}
+\label{sec:short}
 
-The tangent projection used in the proof of Schur's comparison
-theorem~\cite{sullivan2008} reduces the vector estimate to a scalar
-integral. On each half of the trajectory, the speed constraint
-limits how far the direction can move from its endpoint while
-still reaching the midpoint in the time available. This bounds
-the projection from below at each instant.
-
-\begin{theorem}[Antipodal spherical curves]
-\label{thm:sphere}
-Let $d\ge2$ and $\pi\le L\le7\pi/3$. For every absolutely continuous
-$\nvec:[0,L]\to S^{d-1}$ satisfying $|\nvec'|\le1$ almost everywhere
-and $\nvec(L)=-\nvec(0)$, set $\vvec=\nvec(L/2)$ and
-$\Rvec=\int_0^L\nvec(\tau)\,\dd\tau$. Then
+Consider the endpoint $U(L)=+R_x(\theta)$ for $\theta\le L\le D$.
+To bound the residual, append a full-amplitude rotation through
+$-\theta$ about $x$. The extended evolution has duration $P=L+\theta\le2\pi$
+and ends at $+I$. On the return segment $U(t)=R_x(P-t)$, so the
+contribution of this segment to the residual is
 \begin{equation}
- |\Rvec|\ge\vvec\cdot\Rvec\ge g(L)\ge0.
- \label{eq:sphere-bound}
+ \mathbf B=\int_L^P\nvec(t)\,\dd t
+ =2S(\mathbf e_y\sin h+\ez\cos h).
+ \label{eq:return-pulse}
 \end{equation}
-The bound is attained for every $L$ in the stated interval and every
-$d\ge2$.
-\end{theorem}
+The complete nominal evolution now forms a loop. Its residual
+$\Rvec+\mathbf B$ obeys the following bound.
 
-\begin{proof}[Proof of the lower bound]
-Set $c=L/2$ and let $d_S(\mathbf p,\mathbf q)=\arccos(\mathbf p\cdot\mathbf q)$
-denote spherical distance. The distance between the endpoints of any
-subarc is at most its length, so the speed bound gives
+\begin{lemma}[Closed nominal evolution]
+\label{lem:loop}
+For any admissible drive with $U(P)=+I$ and $0<P\le2\pi$,
 \begin{equation}
- d_S(\nvec(\tau_1),\nvec(\tau_2))\le|\tau_2-\tau_1|.
- \label{eq:lipschitz-sphere}
+ |\mathbf J|\ge 4\sin d,\qquad
+ \mathbf J=\int_0^P\nvec(t)\,\dd t,\qquad d=P/4.
+ \label{eq:loop}
 \end{equation}
-Let $\alpha=d_S(\vvec,\nvec(0))$. Because the endpoints are antipodal,
-their distances from $\vvec$ sum to $\pi$, so the other endpoint is
-at distance $\pi-\alpha$. Each endpoint must be reachable from the
-midpoint in time $c$. Thus both $\alpha\le c$ and $\pi-\alpha\le c$,
-which give
+Equality holds precisely when $\nvec$ traverses a great-circle arc of
+length $2d$ once in each direction at unit speed, up to a shift of the
+time origin. Then $\mathbf J=4\sin d\,\vvec$, where $\vvec$ is the
+midpoint of the arc.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+We cut the loop into two halves and find a common direction $\vvec$
+on which each half has integrated projection at least $2\sin d$.
+Appendix~\ref{app:loop} evaluates the auxiliary integral below and
+shows how the two halves join in the equality case.
+
+Let $|0\rangle$ be the $+1$ eigenstate of $\sigma_z$. Since $U(P)=+I$,
+we can extend the unit spinor $\psi=U^\dagger|0\rangle$ periodically.
+The speed bound and the zero diagonal of the transverse Hamiltonian give
 \begin{equation}
- \max(0,\pi-c)\le\alpha\le\min(\pi,c).
- \label{eq:feasible-alpha}
+ \psi\psi^\dagger=\tfrac12(I+\nvec\cdot\sigmavec),\qquad
+ |\psi'|\le\tfrac12,\qquad \psi^\dagger\psi'=0.
+ \label{eq:loop-spinor}
+\end{equation}
+The continuous function $\operatorname{Im}\langle\psi(t),\psi(t+2d)\rangle$
+changes sign under translation by $2d$. Cut at a zero and half a period
+later. The spinors $\psi_a,\psi_b$ at the cuts have real inner product.
+It is nonnegative because their distance on the real unit three-sphere
+is $\arccos\operatorname{Re}\langle\psi_a,\psi_b\rangle\le d\le\pi/2$.
+
+Choose the first vector of an orthonormal basis in $\mathbb C^2$
+along $\psi_a+\psi_b$, and let $\vvec$ be its Bloch vector. In this basis
+the two spinors have equal first components and opposite second
+components, since their sum and difference are orthogonal.
+Write $\psi=(z_1,z_2)$ on either half, with local time $0\le t\le2d$.
+Extend this half alone by the rule
+$(z_1,z_2)(t+2d)=(z_1,-z_2)(t)$. The extension is continuous and
+preserves both the speed bound and the horizontality condition
+$\psi^\dagger\psi'=0$. Its spinors at $t$ and $t+2d$ have real inner
+product $|z_1|^2-|z_2|^2=\vvec\cdot\nvec(t)$. Thus their distance on
+the three-sphere equals the polar angle $r$ of $\nvec$ about $\vvec$.
+Consequently,
+\begin{equation}
+ r(t)=d_S(\vvec,\nvec(t))\le d,\qquad
+ r(t+2d)=r(t),\qquad |r'|\le1,
+ \label{eq:loop-polar}
+\end{equation}
+where the last bound follows from $|\nvec'|\le1$.
+
+If the half passes through $\vvec$, start a period of $r$ at a zero.
+Then $r(t)\le\min(t,2d-t)$, so $\int_0^{2d}\cos r\,\dd t\ge2\sin d$.
+Equality requires $r$ to follow this triangular profile everywhere.
+
+If the half avoids $\vvec$, both components are nonzero. Write
+$z_1=\cos(r/2)e^{i\alpha}$ and $z_2=\sin(r/2)e^{i(\alpha+\varphi)}$
+with absolutely continuous phases. Horizontality and the speed bound give
+\begin{equation}
+ 2\alpha'=-(1-\cos r)\varphi',\qquad
+ (r')^2+\sin^2 r\,(\varphi')^2\le1.
+ \label{eq:loop-speed}
+\end{equation}
+Hence $2|\alpha'|\le\tan(r/2)\le1$. Since $z_1$ returns to its
+initial value in time $2d\le\pi$, the change $\Delta\alpha$ must be
+zero. The sign reversal of $z_2$ then gives the two constraints
+\begin{equation}
+ \int_0^{2d}(1-\cos r)\varphi'\,\dd t=0,\qquad
+ \Delta\varphi\in(2\mathbb Z+1)\pi.
+ \label{eq:loop-phases}
 \end{equation}
 
-To treat the two halves with the same argument, parameterize each
-from its outer endpoint toward the midpoint and call it
-$\mathbf m:[0,c]\to S^{d-1}$. Its initial distance from $\vvec$ is
-$\beta\in\{\alpha,\pi-\alpha\}$, and $\mathbf m(c)=\vvec$.
-At time $t$, the distance from $\vvec$ cannot exceed $\beta+t$,
-because the curve has traveled for only time $t$ from its starting
-point. It also cannot exceed $c-t$, because that much time remains
-to reach $\vvec$. Finally, spherical geodesic distance never exceeds
-$\pi$. Combining the three restrictions gives the angular envelope
+These constraints force the integrated projection above $2\sin d$.
+Let $r_-,r_+$ be the minimum and maximum of $r$,
+and set $\mu=\sin r_->0$. Define
 \begin{equation}
- d_S(\vvec,\mathbf m(t))\le\min\{\beta+t,c-t,\pi\}.
- \label{eq:envelope}
+ G(y)=\cos y-\cos r_+,\qquad
+ H(y)=
+ \begin{cases}
+  0,&0\le y<r_-,\\
+  \sqrt{1-\mu^2/\sin^2 y},&r_-\le y\le\pi/2.
+ \end{cases}
+ \label{eq:loop-weights}
 \end{equation}
-The affine bounds meet at height $(c+\beta)/2$. Since cosine decreases on
-$[0,\pi]$, the envelope gives a lower bound on the projection
-$\vvec\cdot\mathbf m(t)$ and hence on its integral,
+With $\epsilon=\operatorname{sgn}(\Delta\varphi)$, project
+$(|r'|,\sin r\,\varphi')$ onto the unit vector
+$(H(r),\epsilon\mu/\sin r)$. Equation~\eqref{eq:loop-speed} yields
+$1\ge H(r)|r'|+\epsilon\mu\varphi'$. Multiplication by $G(r)\ge0$
+and integration give the first inequality in
 \begin{equation}
  \begin{aligned}
-  A(c,\beta)
-  &:=\int_0^c\cos\bigl(\min\{\beta+t,c-t,\pi\}\bigr)\,\dd t\\
-  &=\begin{cases}
-  2\sin\bigl((c+\beta)/2\bigr)-\sin\beta,
-        &c+\beta\le2\pi,\\[1mm]
-  2\pi-c-\beta-\sin\beta,
-        &c+\beta\ge2\pi.
-  \end{cases}
+ \int_0^{2d}G(r)\,\dd t
+ &\ge 2\int_{r_-}^{r_+}G(y)H(y)\,\dd y+\pi\mu G(0)\\
+ &>2\int_0^{r_+}G(y)\,\dd y.
  \end{aligned}
- \label{eq:A}
+ \label{eq:loop-comparison}
 \end{equation}
-Figure~\ref{fig:envelope} shows the two angular envelopes in
-equation~\eqref{eq:A}. When $c+\beta>2\pi$, the upper bound $\pi$
-produces a plateau of length $c+\beta-2\pi$.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.60\linewidth]{midpoint_envelope.pdf}
-\caption{\midpointenvelopecaption}
-\label{fig:envelope}
-\end{figure}
-
-Adding the bounds for the two halves gives
+Indeed, the radial term covers the interval from $r_-$ to $r_+$
+and back, as follows by applying a primitive of $GH$ on the two parts
+of the period between the extrema. For the angular term,
+equation~\eqref{eq:loop-phases} gives
+$\int_0^{2d}G(r)\varphi'\,\dd t=G(0)\Delta\varphi$.
+The strict inequality follows from
+$\int_0^{\pi/2}(1-H)\,\dd y=\pi\mu/2$ and
+$G(y)<G(0)$ on $(0,r_-)$, where $H=0$.
+Adding back $2d\cos r_+$ and using concavity of sine gives
 \begin{equation}
- \vvec\cdot\Rvec\ge P(c,\alpha)
- :=A(c,\alpha)+A(c,\pi-\alpha).
- \label{eq:half-sum}
+ \int_0^{2d}\cos r\,\dd t
+ >2\sin r_++2(d-r_+)\cos r_+\ge2\sin d.
+ \label{eq:loop-strict}
 \end{equation}
-
-It remains to minimize this scalar bound over the allowed position
-of the midpoint. First suppose neither half-envelope is truncated.
-Introduce
-\begin{equation}
- K=\sin\left(\frac c2+\frac\pi4\right),\qquad
- x=\cos\left(\frac\alpha2-\frac\pi4\right).
- \label{eq:projection-variables}
-\end{equation}
-The stated ranges of $c$ and $\alpha$ imply
-$1/2\le K\le1$ and $1/\sqrt2\le x\le1$. Using
-$\sin\alpha=2x^2-1$, the sum simplifies to
-\begin{equation}
- P(c,\alpha)=4Kx-4x^2+2.
- \label{eq:projection-polynomial}
-\end{equation}
-Its difference from the desired lower bound factors as
-\begin{equation}
- P(c,\alpha)-(4K-2)=4(1-x)(1+x-K)\ge0.
- \label{eq:factor}
-\end{equation}
-The second factor is strictly positive. Hence equality requires
-$x=1$, or $\alpha=\pi/2$, so the midpoint direction must be
-equidistant from the two endpoints. For $c\le\pi$, neither half-envelope
-can reach above $\pi$, so this case already covers every feasible
-$\alpha$.
-
-Exchanging the endpoints leaves $P$ unchanged, so take
-$\alpha\le\pi/2$. The half with initial distance $\alpha$ remains
-untruncated. For the other half, the plateau condition
-$c+(\pi-\alpha)>2\pi$ and its boundary together give the region
-\begin{equation}
- \pi\le c\le7\pi/6,\qquad 0\le\alpha\le c-\pi\le\pi/6.
- \label{eq:cap-region}
-\end{equation}
-Substituting the appropriate branch of equation~\eqref{eq:A} for each
-half gives
-\begin{equation}
- P(c,\alpha)=2\sin\frac{c+\alpha}{2}
-              +\pi-c+\alpha-2\sin\alpha.
- \label{eq:projection-cap}
-\end{equation}
-Because $(c+\alpha)/2\in[\pi/2,2\pi/3]$ and $\cos\alpha\ge\sqrt3/2$,
-\begin{equation}
- \partial_\alpha P
- =\cos\frac{c+\alpha}{2}+1-2\cos\alpha
- \le1-\sqrt3<0.
- \label{eq:cap-monotonicity}
-\end{equation}
-At fixed $c$, the minimum thus occurs at $\alpha=c-\pi$, where the
-plateau disappears and equation~\eqref{eq:factor} applies. Since
-$c-\pi\le\pi/6<\pi/2$, this boundary value is strictly greater than
-$4K-2$.
-
-Combining the two cases yields
-\begin{equation}
- P(c,\alpha)\ge4\sin(c/2+\pi/4)-2=g(L),
- \label{eq:scalar-bound}
-\end{equation}
-with equality only at $\alpha=\pi/2$. Since $|\vvec|=1$ and
-$g(L)\ge0$, this proves the bound in equation~\eqref{eq:sphere-bound}.
+Summing the projections gives $|\mathbf J|\ge\vvec\cdot\mathbf J
+\ge4\sin d$. Equality requires the triangular profile on both halves
+and zero total projection perpendicular to $\vvec$.
 \end{proof}
 
-In the error-curve picture, the theorem bounds the endpoint displacement
-of every unit-speed curve of length $L$ with curvature at most one and
-opposite endpoint tangents. A nonzero lower bound prevents that curve
-from closing. Its first zero, at $L=7\pi/3$, is therefore the earliest
-duration at which the geometry permits first-order cancellation.
+At $P=2\pi$ the lemma gives $|\mathbf J|\ge4$ for a return to $+I$.
+A full-amplitude $2\pi$ rotation also returns $\nvec$ to $\ez$, but
+ends at $-I$ and has $\mathbf J=0$. This distinction between the two
+nominal endpoints is essential to the short-duration bound.
 
-\section{Attainment and all equality cases}
-\label{sec:attainment}
-
-In this section we construct a three-segment pulse that attains the
-bound. Its planar curve embeds in every dimension $d\ge2$. We then
-show how equality fixes the shape of the curve and how the nominal
-gate condition fixes the drive axis.
-
-\FloatBarrier
-\subsection{The attaining three-segment family}
-
-For $a=(L-\pi)/4\in[0,\pi/3]$, take $u_y=0$ and
+\begin{proof}[Proof of theorem~\ref{thm:gate} for $\theta\le L<D$]
+For the pulse with the return segment, $\mathbf J=\Rvec+\mathbf B$.
+Lemma~\ref{lem:loop} gives
 \begin{equation}
- \frac{u_x}{\Omega}=q_a(\tau):=
- \begin{cases}
- +1,&0\le\tau<a,\\
- -1,&a\le\tau<3a+\pi,\\
- +1,&3a+\pi\le\tau\le4a+\pi.
+ |\Rvec|\ge|\mathbf J|-|\mathbf B|
+ \ge 4\sin\bigl((L+\theta)/4\bigr)-2S=:g_+(L).
+ \label{eq:short-bound}
+\end{equation}
+To attain the bound, use the first row of table~\ref{tab:pulses},
+extended to $L=D$. The signed angles
+$(-a,\theta+2a,-a)$ sum to $\theta$, with $a=(L-\theta)/4$.
+Including the return, the accumulated angle $\phi$ traverses the
+interval $[-a,\theta+a]$ once in each direction at unit speed.
+Since $n_z+i n_y=e^{i\phi}$, the arc has length $2d$ and midpoint
+$\mathbf B/|\mathbf B|$. Both inequalities in
+equation~\eqref{eq:short-bound} are equalities.
+
+Conversely, $|\mathbf J|\ge4\sin d\ge4S>|\mathbf B|>0$, so equality
+forces the arc midpoint $\vvec$ to be $\mathbf B/|\mathbf B|$.
+The return fixes the plane of the arc through $\vvec$ and $\ez$,
+even when $P=2\pi$ and the arc endpoints are antipodal. In this
+$yz$ plane the arc is centered at angle $h$ and spans
+$[h-d,h+d]=[-a,\theta+a]$. The return already occupies the part
+from $\theta$ down to $0$. Starting at $0$, the remaining path
+must therefore go down to $-a$, up to $\theta+a$, and back to
+$\theta$. Uniqueness of the transverse lift fixes the drive almost
+everywhere. This proves the first branch of equation~\eqref{eq:main}
+and gives the minimum residual norm $g_+(D)=4-2S$ at $L=D$ for the positive
+endpoint. When $\theta=\pi$, only $L=D=\pi$ occurs in this argument,
+and the positive endpoint requires the forward rectangular pulse.
+\end{proof}
+
+\subsection{Midpoint projection for longer durations}
+\label{sec:long}
+
+\begin{proof}[Proof of theorem~\ref{thm:gate} for $L\ge D$]
+Consider first $D\le L\le L_*$. In this range the speed bound and
+the separation of the two endpoint directions suffice to bound the
+residual. Set $c=L/2$, $\vvec=\nvec(c)$ and $m=D/2=\pi-h$.
+Follow both halves outward from the midpoint, writing
+$\nvec_1(s)=\nvec(c-s)$ and $\nvec_2(s)=\nvec(c+s)$ for $0\le s\le c$.
+The endpoint distances $\beta_j=d_S(\vvec,\nvec_j(c))$ are at most
+$M=\min\{c,\pi\}$. The triangle inequality through $-\vvec$ gives
+\begin{equation}
+ \theta=d_S(\nvec(0),\nvec(L))
+ \le(\pi-\beta_1)+(\pi-\beta_2),
+ \qquad \beta_1+\beta_2\le 2m.
+ \label{eq:long-angles}
+\end{equation}
+
+At time $s$ on either half, the direction has traveled at most $s$
+from $\vvec$ and must still reach its endpoint in time $c-s$. Hence
+\begin{equation}
+ d_S(\vvec,\nvec_j(s))\le\min\{s,c-s+\beta_j,\pi\}.
+ \label{eq:long-envelope}
+\end{equation}
+Since cosine decreases on $[0,\pi]$, the contribution of this half
+to $\vvec\cdot\Rvec$ is at least $A(c,\beta_j)$, where
+\begin{equation}
+ A(c,\beta)=\int_0^c\cos\bigl(\min\{s,c-s+\beta,\pi\}\bigr)\,\dd s.
+ \label{eq:long-half}
+\end{equation}
+At fixed $c$, increasing $\beta$ in $[0,M]$ raises the angular bound
+near $s=c$ and never lowers it elsewhere. Thus $A(c,\beta)$ decreases
+strictly. Since $M\ge m$, we can reduce the sum of the two lower
+bounds whenever $\beta_1+\beta_2<2m$ by increasing one or both
+angles until their sum is $2m$. This comparison only concerns the
+scalar bounds and requires no curve realizing the enlarged angles.
+
+At this fixed sum, write the two angles as $m\pm x$, with
+$0\le x\le M-m$. Lemma~\ref{lem:long-balance} in
+appendix~\ref{app:scalar} shows that their combined bound increases
+strictly with $x$, even when the larger angle produces a plateau at
+$\pi$ in equation~\eqref{eq:long-envelope}. The unique minimizing pair
+is therefore $\beta_1=\beta_2=m$. Put
+\begin{equation}
+ q=\frac{2\pi+\theta-L}{4},\qquad
+ k\le q\le h,\qquad \frac{c+m}{2}=\pi-q<\pi.
+ \label{eq:long-q}
+\end{equation}
+Splitting the integral for $A(c,m)$ at $s=(c+m)/2$ gives
+\begin{equation}
+ |\Rvec|\ge\vvec\cdot\Rvec
+ \ge\sum_{j=1}^2 A(c,\beta_j)
+ \ge 2A(c,m)=4\sin q-2S=g_-(L).
+ \label{eq:long-bound}
+\end{equation}
+This bound is nonnegative since $\sin q\ge\sin k=S/2$.
+
+For the second pulse in table~\ref{tab:pulses}, let $a=(L-D)/4$.
+The accumulated signed angle $\phi$ takes the successive values
+$0,a,-D-a,-D$ at the segment boundaries, so $U(L)=R_x(-D)=-R_x(\theta)$.
+With $\nvec=(0,\sin\phi,\cos\phi)$ and $m+a=\pi-q$, integration
+over the three segments gives
+\begin{equation}
+ R_z+iR_y=\int_0^L e^{i\phi(t)}\,\dd t
+ =e^{-im}\bigl[4\sin(m+a)-2\sin m\bigr]
+ =e^{-im}g_-(L).
+ \label{eq:long-attainment}
+\end{equation}
+Since $\phi(c)=-m$, this pulse achieves $\Rvec=g_-(L)\vvec$.
+
+Conversely, if $|\Rvec|=g_-(L)$, every inequality in
+equation~\eqref{eq:long-bound} is an equality, including when
+$g_-(L)=0$. Both endpoint distances must equal $m$. On each half
+the pointwise gap in the projection bound is continuous, nonnegative
+and has zero integral. It therefore vanishes everywhere, fixing both
+angular distances to
+\begin{equation}
+ d_S(\vvec,\nvec_j(s))=\rho(s):=\min\{s,c+m-s\}.
+ \label{eq:long-radius}
+\end{equation}
+For $s>0$, the distance satisfies $0<\rho(s)\le\pi-q<\pi$. We may
+thus write $\nvec_j=\cos\rho\,\vvec+\sin\rho\,\mathbf w_j$ with
+$\mathbf w_j$ a unit vector orthogonal to $\vvec$ and absolutely
+continuous on every $[\varepsilon,c]$ with $0<\varepsilon<c$.
+Almost everywhere,
+\begin{equation}
+ 1\ge|\nvec_j'|^2=(\rho')^2+\sin^2\rho\,|\mathbf w_j'|^2,
+ \qquad |\rho'|=1.
+ \label{eq:long-speed}
+\end{equation}
+The radial motion uses the full available speed, so each $\mathbf w_j$
+is constant. The endpoint inner product is
+$\cos\theta=\cos(2m)=\cos^2m+\sin^2m\,\mathbf w_1\cdot\mathbf w_2$,
+which forces $\mathbf w_1=-\mathbf w_2$. The two halves lie on one
+great circle.
+
+For $\theta<\pi$, the endpoint sum fixes
+$\vvec=(\nvec(0)+\nvec(L))/(2\cos m)$, and each endpoint then fixes
+its $\mathbf w_j$. The pulse just constructed therefore gives the
+only possible curve. Uniqueness of the transverse lift fixes the
+control almost everywhere.
+
+For $\theta=\pi$, the endpoints fix $\mathbf w_1=\ez=-\mathbf w_2$
+but allow any $\vvec\perp\ez$. Applying the same signed angles about
+the axis $\mathbf p=\ez\times\vvec$ gives
+$\nvec(t)=\cos\phi(t)\,\ez-\sin\phi(t)\,\vvec$.
+Indeed, $\phi(c\mp s)=-\pi/2\pm\rho(s)$, so this is exactly the
+required curve. Its unique transverse lift ends at
+$U(L)=i\mathbf p\cdot\sigmavec$. The full gate condition
+$U(L)=\pm R_x(\pi)$ forces $\mathbf p=\pm\mathbf e_x$. Thus both
+overall signs of the pulse, and only those signs, are optimal.
+
+The minimum residual decreases strictly from $2S$ at $D$ to zero at
+$L_*$. Together with the positive bound at shorter feasible durations,
+this gives the earliest first-order cancellation at $L_*$, where
+$a=h-k$ and the pulse is short-CORPSE. For $L>L_*$, stretch such a
+pulse $u_*$ by $b=L/L_*$ and reduce its amplitude accordingly,
+\begin{equation}
+ u_L(t)=b^{-1}u_*(t/b),\qquad U_L(t)=U_*(t/b),\qquad
+ \Rvec[u_L]=b\Rvec[u_*]=0.
+ \label{eq:long-stretch}
+\end{equation}
+The nominal gate is unchanged, proving the last line of
+equation~\eqref{eq:main}.
+\end{proof}
+
+\section{Time budgets and sensitivity targets}
+\label{sec:budget}
+
+\subsection{The shortest gate meeting a tolerance}
+\label{sec:deadline}
+
+Suppose the gate may finish before a deadline and its fidelity is assessed at
+completion. For a dimensionless budget $B\ge\theta$, minimizing
+equation~\eqref{eq:main} over all allowed durations gives
+\begin{equation}
+ C_\theta(B)=\min_{\theta\le L\le B}\chi_{\min}(\theta,L)
+ =\begin{cases}
+ \chi_0,&\theta\le B\le D,\\
+ \chi_{\min}(\theta,B),&B>D .
  \end{cases}
- \label{eq:attaining-pulse}
+ \label{eq:budget}
 \end{equation}
-The accumulated signed angle is
-\begin{equation}
- \phi(\tau)=\int_0^\tau q_a(\tau')\,\dd\tau'.
- \label{eq:signed-angle}
-\end{equation}
-Its successive segment-end values are $a,-a-\pi,-\pi$.
-The zero-detuning Hamiltonians commute, and hence
-\begin{equation}
- U_0(T)=R_x(-\pi)=-R_x(\pi).
- \label{eq:attaining-gate}
-\end{equation}
-The noise direction is
-\begin{equation}
- \nvec(\tau)=(0,\sin\phi(\tau),\cos\phi(\tau)).
- \label{eq:attaining-tangent}
-\end{equation}
-Integration on the three segments gives
-\begin{equation}
- \begin{aligned}
-  i\int_0^L e^{i\phi(\tau)}\,\dd\tau
-  &=2e^{ia}-2e^{-i(a+\pi)}+e^{-i\pi}-1\\
-  &=4\cos a-2=g(L).
- \end{aligned}
- \label{eq:attaining-error}
-\end{equation}
-Kukita~et~al.~\cite{kukita2024} obtained the same integral in
-equation~(D2) of their appendix D. In that notation, the shifted
-angle is $\Theta=-\phi-\pi/2$, the target angle is $\theta_f=\pi$,
-and the positive switching angle is $\Theta_{\rm SB}=\pi/2+a$.
-The cosine integral $4\sin\Theta_{\rm SB}-2\sin(\theta_f/2)$
-then gives $4\cos a-2$.
+The fastest pulse is optimal throughout the plateau. At $B=D$ the reverse pulse
+ties it, and for $D<B<L_*$ it pays to use the full budget. For $B\ge L_*$ every
+duration in $[L_*,B]$ allows first-order cancellation. The budget curve is
+continuous even when the fixed-duration minimum jumps.
 
-Equation~\eqref{eq:attaining-error} gives
-$\Rvec=-g(L)\mathbf e_y$. The midpoint satisfies
-$\phi(L/2)=-\pi/2$, so $\vvec=-\mathbf e_y$. Thus the residual is
-parallel to the projection direction, and the norm and projection
-bounds in equation~\eqref{eq:sphere-bound} are both attained. The same
-calculation applies to the other overall sign with $\phi\mapsto-\phi$.
+In particular, the Pareto frontier for duration and sensitivity consists of the
+fastest point $(\theta,\chi_0)$ and the points $(L,\chi_{\min}(\theta,L))$ with
+$D<L\le L_*$. At each of these points reducing either quantity requires
+increasing the other. Every remaining feasible point can be improved in at least
+one quantity without increasing the other.
 
-At $a=\pi/3$, the family is short-CORPSE and the error curve closes,
-as shown in figure~\ref{fig:attainment}. At $a=0$, it is a single
-rectangular $\pi$ pulse. Thus the known robust construction and the
-shortest nominal gate are endpoints of one globally attaining family.
-
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=0.60\linewidth]{short_corpse_geometry.pdf}
-\caption{\shortcorpsecaption}
-\label{fig:attainment}
-\end{figure}
-
-\subsection{Geometric rigidity and uniqueness of the control}
-
-Suppose $|\Rvec|=g(L)$. Every step in
+For a tolerance $\chi[u]\le\varepsilon$, first test the shortest pulse. If it
+fails, the earliest acceptable duration lies on the decreasing branch. Inverting
+that branch gives
 \begin{equation}
- g(L)=|\Rvec|\ge\vvec\cdot\Rvec
- \ge P(c,\alpha)\ge g(L)
- \label{eq:equality-chain}
+ \Omega T_{\min}(\theta,\varepsilon)=
+ \begin{cases}
+  \theta,&\varepsilon\ge\chi_0,\\
+  2\pi+\theta-4\arcsin\!\left(\dfrac{\sqrt{6\varepsilon}+2S}{4}\right),
+      &0\le\varepsilon<\chi_0 .
+ \end{cases}
+ \label{eq:inverse}
 \end{equation}
-must be an equality, including at the zero $g(L)=0$.
-Thus $\alpha=\pi/2$. The pointwise gaps in the two projected
-half-integrals are continuous and nonnegative, with total integral
-zero, so they vanish identically. Orient each half now from the
-midpoint towards its endpoint. Its distance from $\vvec$ must be
-\begin{equation}
- \theta(\ell)=\min\{\ell,c+\pi/2-\ell\},\qquad 0\le\ell\le c.
- \label{eq:rigidity-angle}
-\end{equation}
-For $\ell>0$, write the half-curve as
-\begin{equation}
- \mathbf m(\ell)=\cos\theta(\ell)\,\vvec
-              +\sin\theta(\ell)\,\mathbf e(\ell),
- \label{eq:radial-decomposition}
-\end{equation}
-where $\mathbf e\perp\vvec$ and $|\mathbf e|=1$.
-Since $0<\theta(\ell)\le c/2+\pi/4\le5\pi/6<\pi$, the vector
-$\mathbf e$ is absolutely continuous on every $[\varepsilon,c]$.
-Almost everywhere on that interval,
-\begin{equation}
- |\mathbf m'|^2=(\theta')^2
-       +\sin^2\theta\,|\mathbf e'|^2\le1.
- \label{eq:rigidity-speed}
-\end{equation}
-The distance from $\vvec$ already changes at the full allowed rate,
-$|\theta'|=1$ almost everywhere. Equation~\eqref{eq:rigidity-speed}
-therefore leaves no speed for motion in the orthogonal direction:
-$\mathbf e$ must be constant. As $\theta(c)=\pi/2$, the constants
-for the two halves are respectively
-$\nvec(0)$ and $-\nvec(0)$. Both halves therefore lie in the same
-great circle and have precisely the shape generated by the
-pulse in equation~\eqref{eq:attaining-pulse}. This also holds when $L=\pi$, where the
-outer segments disappear.
+For $\theta<\pi$ the limit as $\varepsilon$ approaches $\chi_0$ from below is
+$T_{\rm rev}$, strictly longer than $T_{\rm fast}$. For example, halving the
+sensitivity of the fastest pulse takes $1.6750T_\pi$ for a $90^\circ$ rotation
+and $1.6978T_\pi$ for a $180^\circ$ rotation, to four decimal places. The fastest
+durations differ by a factor of two, but the times needed to halve the respective
+sensitivities differ by only about $0.023T_\pi$.
 
-The full gate condition fixes the remaining plane orientation. Given
-$\vvec\perp\ez$, set $\mathbf a=\ez\times\vvec$. The fixed-axis
-evolution
-\begin{equation}
- U_a(t)=\exp\left[-\frac{i}{2}\phi(\Omega t)
-                  \mathbf a\cdot\sigmavec\right]
- \label{eq:fixed-axis}
-\end{equation}
-gives the direction $\cos\phi\,\ez-\sin\phi\,\vvec$, which follows
-the required great circle and reaches $\vvec$ at the midpoint.
-Suppose a transverse evolution $U_0$ generates this same $\nvec$. Then $W=U_0U_a^\dagger$ commutes with
-$\sigma_z$ and is diagonal in its eigenbasis. On the other hand,
-\begin{equation}
- \dot W=-iH_0W+iWH_a,
- \label{eq:lift-uniqueness}
-\end{equation}
-where both nominal Hamiltonians are off-diagonal because no
-longitudinal control is available. Since $W$ is diagonal, the
-right-hand side is off-diagonal, whereas $\dot W$ is diagonal.
-Consequently $\dot W=0$ almost
-everywhere. With $W(0)=I$, this gives $W=I$. Finally,
-$U_a(T)=i\mathbf a\cdot\sigmavec$ equals $\pm R_x(\pi)$ only for
-$\mathbf a=\pm\mathbf e_x$. Hence the controls in
-theorem~\ref{thm:gate} exhaust all equality cases.
+\subsection{A common duration for a family of rotations}
+\label{sec:family}
 
-By equation~\eqref{eq:variation}, first-order detuning cancellation,
-$\left.\partial_\delta U_\delta(T)\right|_{\delta=0}=0$, is equivalent
-to $\Rvec=0$. The full gate condition~\eqref{eq:target} requires $L\ge\pi$, and
-$g(L)>0$ for $\pi\le L<7\pi/3$. The minimum residual first
-vanishes at $L=7\pi/3$, giving the minimum duration
+For a library of gates with a common duration,
+figure~\ref{fig:sensitivity-frontier}(b) also gives the range of angles for which
+first-order cancellation is possible. The threshold increases strictly with angle
+because
 \begin{equation}
- T_* = \frac{7\pi}{3\Omega}.
- \label{eq:robust-time}
+ \frac{\dd L_*}{\dd\theta}
+ =1-\frac{\cos(\theta/2)}{\sqrt{1-S^2/4}}>0
+ \qquad(0<\theta\le\pi).
+ \label{eq:angle-monotone}
 \end{equation}
-The equality conditions imply that only the
-short-CORPSE pulses at $a=\pi/3$, with segment durations
-$(\pi/3,5\pi/3,\pi/3)/\Omega$, achieve cancellation at this time.
+As $\theta\downarrow0$, $T_*$ tends to $2T_\pi$. Thus no nonzero angle in our
+range admits cancellation at $T\le2T_\pi$. The shortest common duration for
+cancellation at every angle is $7T_\pi/3$. The $\pi$ gate requires that long, and
+stretching the cancellation pulse for each smaller angle to that duration
+suffices.
 
-\section{Optimal compensation in the presence of weak dissipation}
+At shorter common durations, a further constraint arises if one tunes the pulse
+continuously with angle. Parametric gate synthesis can follow a level set of
+fixed robustness while varying the target~\cite{xue2026}. Here we impose a common amplitude
+bound on all angles and ask whether a continuous family can attain the minimum
+at each angle.
+
+\begin{corollary}[Sensitivity gap for a continuous angle sweep]
+\label{cor:sweep}
+Fix $\pi<L<2\pi$ and let $\theta_c=2\pi-L$. Suppose a family of admissible
+pulses, each of duration $L/\Omega$, implements the exact nominal gates about a
+fixed axis at $\theta_c$ and throughout a left neighborhood of $\theta_c$. If
+its sensitivity $\chi_{\rm fam}(\theta)$ is left-continuous at $\theta_c$, then
+\begin{equation}
+ \chi_{\rm fam}(\theta_c)-\chi_{\min}(\theta_c,L)
+ \ge\frac83\bigl[1-\sin(\theta_c/2)\bigr]>0 .
+ \label{eq:sweep}
+\end{equation}
+The bound is attainable.
+\end{corollary}
+
+\begin{proof}
+At fixed $L$, the first branch of equation~\eqref{eq:main} applies for
+$\theta<\theta_c$. Taking the left limit of $\chi_{\rm
+fam}(\theta)\ge\chi_{\min}(\theta,L)$ gives $\chi_{\rm
+fam}(\theta_c)\ge[4-2\sin(\theta_c/2)]^2/6$. Subtracting the second branch at
+$\theta_c$ proves the bound. The first row of table~\ref{tab:pulses} extends
+continuously in its switching times to $\theta_c$ and gives equality.
+\end{proof}
+
+Continuity of the waveforms in $L^1[0,L]$ with respect to the target angle
+suffices. For two normalized controls $u,v$, variation of constants and unitarity
+give
+\begin{equation}
+ \sup_{0\le t\le L}\|U_u(t)-U_v(t)\|_{\rm op}
+ \le \frac12\int_0^L|u(t)-v(t)|\,\dd t ,
+ \label{eq:sweep-continuity}
+\end{equation}
+where $U_u,U_v$ are the nominal propagators. Thus $\nvec$, $\Rvec$ and $\chi$
+vary continuously. At $L=3\pi/2$, tuning continuously up to $90^\circ$ leaves a
+sensitivity of at least $(4-\sqrt2)^2/6$, whereas switching to the reverse pulse
+gives $1/3$. This constraint concerns variation with the target angle,
+independently of the time smoothness of an individual pulse.
+
+\section{Choosing a duration under weak dissipation}
 \label{sec:dissipation}
 
-We determine the degree of detuning compensation that minimizes the
-leading-order average gate infidelity in the presence of quasistatic
-detuning and weak Markovian dissipation.
-
-\FloatBarrier
-\subsection{Minimum leading-order gate error at fixed duration}
-
-To include the cost of spending more time under control, assume
-Markovian relaxation and pure dephasing with rates that are
-independent of the drive. The static detuning is drawn from a
-symmetric, zero-mean quasistatic distribution and is independent of
-these dissipative processes. The dynamics take the standard Lindblad
-form~\cite{gorini1976,lindblad1976},
+How much extra time is worth spending on detuning compensation if the qubit
+also undergoes relaxation and pure dephasing? We assume Markovian
+dissipation with drive-independent rates and take the quasistatic detuning
+to be independent of both processes. In dimensionless time the dissipative
+contribution to the master equation is~\cite{gorini1976,lindblad1976}
 \begin{equation}
- \dot\rho=-i[H_\delta,\rho]
- +\Gamma_1\mathcal D[\sigma_-]\rho
- +\frac{\Gamma_\phi}{2}\mathcal D[\sigma_z]\rho,
+ \left.\frac{\dd\rho}{\dd t}\right|_{\rm diss}
+ =\frac{\Gamma_1}{\Omega}\mathcal D[\sigma_-]\rho
+ +\frac{\Gamma_\phi}{2\Omega}\mathcal D[\sigma_z]\rho,
  \label{eq:lindblad}
 \end{equation}
-with
+where $\mathcal D[V]\rho=V\rho V^\dagger-\{V^\dagger V,\rho\}/2$
+and $\sigma_-=(\sigma_x-i\sigma_y)/2$. To compare the two sources of
+gate error at the same order, fix $\Omega$ and $\gamma_j$ and take
+$\delta=\eta\xi$ and $\Gamma_j=\eta^2\gamma_j$ for $j=1,\phi$ as
+$\eta\to0^+$. The distribution of $\xi$ is symmetric about zero
+and has finite fourth moment. Define
 \begin{equation}
- \begin{aligned}
- \mathcal D[A]\rho
-   &=A\rho A^\dagger-\frac12\{A^\dagger A,\rho\},\\
- \sigma_-&=\frac{\sigma_x-i\sigma_y}{2}.
- \end{aligned}
- \label{eq:dissipator}
-\end{equation}
-In this convention, $\Gamma_\phi$ is the pure-dephasing rate and the
-transverse decay rate is $\Gamma_2=\Gamma_1/2+\Gamma_\phi$. The
-average fidelity now compares the noisy quantum channel with the
-same nominal unitary gate.
-
-First set $\delta=0$ and retain the first order in the decay rates.
-The homogeneous damping matrix in the Bloch equation is
-$D=\operatorname{diag}(-\Gamma_2,-\Gamma_2,-\Gamma_1)$.
-Let $O_0(t)$ be the ideal Bloch rotation and
-$\Gamma=\Gamma_1+\Gamma_\phi$. In the ideal rotating frame, the
-homogeneous part of the channel is
-\begin{equation}
- M=I+\int_0^T O_0(t)^{\mathsf T}D O_0(t)\,\dd t
-       +O((\Gamma T)^2).
- \label{eq:damping-expansion}
-\end{equation}
-For an affine Bloch map $\mathbf q\mapsto M\mathbf q+\mathbf c$,
-the average fidelity relative to the identity is
-$F_{\rm avg}=1/2+\operatorname{Tr}M/6$~\cite{bowdrey2002,nielsen2002}.
-The translation $\mathbf c$ makes no contribution because the
-average input Bloch vector vanishes. Since rotations preserve
-$\operatorname{Tr}D$, the resulting first-order loss is
-\begin{equation}
- 1-F_{\rm avg}
- =\frac{\Gamma_1+\Gamma_\phi}{3}T+O((\Gamma T)^2),
- \qquad\Gamma=\Gamma_1+\Gamma_\phi.
- \label{eq:weak-dissipation}
-\end{equation}
-This is the single-qubit specialization of the universal first-order
-fidelity reduction~\cite{abad2022}.
-
-To combine the two errors at the same perturbative order, take the
-weak-noise limit
-\begin{equation}
- \delta=\eta\xi,\qquad
- \Gamma_j=\eta^2\gamma_j\quad(j=1,\phi),\qquad \eta\to0.
- \label{eq:weak-scaling}
-\end{equation}
-Here the $\gamma_j$, the control, and its bounded duration are fixed,
-and the symmetric distribution of $\xi$ has a finite fourth moment.
-This scaling makes the quadratic detuning loss and the linear
-dissipative loss both of order $\eta^2$. Define their dimensionless
-strengths by
-\begin{equation}
- s^2=\frac{\operatorname{Var}(\delta)}{\Omega^2},
- \qquad
+ s^2=\frac{\operatorname{Var}(\delta)}{\Omega^2},\qquad
  \kappa=\frac{\Gamma_1+\Gamma_\phi}{3\Omega}.
  \label{eq:noise-parameters}
 \end{equation}
-Terms proportional to $\delta\Gamma_j$ vanish upon taking the trace
-because the detuning generator is antisymmetric and the damping
-matrix is symmetric in the ideal rotating frame. Ensemble averaging
-removes the remaining odd powers of $\delta$ by symmetry.
-The first omitted contributions, of order $\eta^4$, are quartic in
-detuning, quadratic in the decay rates, or quadratic in detuning and
-linear in a decay rate. Combining the static-error expansion in equation~\eqref{eq:sensitivity} with
-equation~\eqref{eq:weak-dissipation} therefore gives
+Quasistatic broadening is already included in $s^2$ and is excluded
+from $\Gamma_\phi$.
+
+In the frame of the nominal evolution, the linear part $M(t)$ of the
+Bloch map satisfies
 \begin{equation}
- \mathbb E[1-F_{\rm avg}]
- =s^2\chi[u]+\kappa L+O(\eta^4).
+ \dot M=(fA+K)M,\qquad M(0)=I,\qquad
+ A(t)\mathbf w=\nvec(t)\times\mathbf w,
+ \label{eq:bloch-generator}
+\end{equation}
+where $f=\delta/\Omega$ and $K(t)$ is an orthogonal conjugate of
+$-\operatorname{diag}(\Gamma_2,\Gamma_2,\Gamma_1)/\Omega$ with
+$\Gamma_2=\Gamma_1/2+\Gamma_\phi$. Averaging over input states removes
+the translation and gives $1-F_{\rm avg}=(3-\operatorname{tr}M(L))/6$
+relative to the target gate~\cite{bowdrey2002,nielsen2002}.
+Since $\operatorname{tr}K=-6\kappa$ and
+$\operatorname{tr}[A(t)A(v)]=-2\nvec(t)\cdot\nvec(v)$, the contributions
+to $\operatorname{tr}M(L)$ of order $\eta^2$ sum to
+\begin{equation}
+ -6\kappa L+f^2\int_{0<v<t<L}
+ \operatorname{tr}[A(t)A(v)]\,\dd v\,\dd t
+ =-6\kappa L-f^2|\Rvec|^2 .
+ \label{eq:noise-trace}
+\end{equation}
+
+The propagator is contractive because $A$ is skew-symmetric and $K$
+is negative semidefinite. On any fixed bounded interval of durations,
+iterating the integral equation through three factors of $fA+K$ thus
+leaves a remainder bounded by $C\eta^4(1+|\xi|^4)$. Indeed, the remainder
+contains four factors of norm at most $C'(\eta|\xi|+\eta^2)$ and one
+exact propagator. The same bound covers all retained terms of order
+four or higher in $\eta$. Odd powers of $\xi$ vanish on averaging, so
+uniformly in the waveform and angle,
+\begin{equation}
+ \mathbb E[1-F_{\rm avg}]=s^2\chi[u]+\kappa L+O(\eta^4).
  \label{eq:combined-expansion}
 \end{equation}
-For fixed $\Omega$ and $\gamma_j$, this remainder is uniform over all
-admissible controls with $L\in[\pi,7\pi/3]$.
-In the ideal rotating frame, conjugation preserves the generator norms,
-and the antisymmetric detuning term together with negative-semidefinite
-damping makes the homogeneous noisy Bloch propagator contractive.
-Expanding its integral equation through third order, while retaining
-the leading terms and all resulting odd powers of $\xi$, leaves an
-error bounded by $C\eta^4(1+\xi^4)$, with $C$ independent of the control
-and duration in this interval.
-Symmetry cancels those odd terms on averaging, and the finite fourth
-moment gives the stated uniform remainder.
+The dissipative term is the universal first-order loss for a
+qubit~\cite{abad2022}. A similar addition of losses has been used to
+compare short and robust Rydberg gates~\cite{fromonteil2023}.
 
-Leading-order addition of coherent and dissipative losses also
-appears in comparisons of short and robust Rydberg
-gates~\cite{fromonteil2023}. At fixed $L\in[\pi,7\pi/3]$ the
-dissipative term is common to all waveforms, so the three-segment
-pulse in equation~\eqref{eq:attaining-pulse} also attains the minimum
-leading-order gate error,
+We minimize only the leading term in equation~\eqref{eq:combined-expansion}.
+The dissipative cost at fixed $L$ is common to all waveforms.
+For $s^2,\kappa>0$, theorem~\ref{thm:gate} therefore reduces the problem to minimizing
 \begin{equation}
- \boxed{\mathcal E_{\min}(L)=s^2\chi_{\min}(L)+\kappa L.}
- \label{eq:budget}
-\end{equation}
-
-\FloatBarrier
-\subsection{Optimal gate duration and the gain from partial compensation}
-
-For $\kappa>0$, it suffices to minimize equation~\eqref{eq:budget} on
-$[\pi,L_*]$, where $L_*=7\pi/3$. The nominal gate requires
-$L\ge\pi$, and any pulse with $L>L_*$ has a dissipative cost alone
-greater than the leading-order gate error $\kappa L_*$ of short-CORPSE.
-For $\sigma_\delta^2=\operatorname{Var}(\delta)>0$, the maximum Rabi
-angular frequency and measured noise parameters determine the relative
-cost $\lambda$ and the normalized error $J$,
-\begin{equation}
+ J(L)=\chi_{\min}(\theta,L)+\lambda L,\qquad
  \lambda=\frac{\kappa}{s^2}
-   =\frac{\Omega(\Gamma_1+\Gamma_\phi)}{3\sigma_\delta^2},
- \qquad J(L)=\frac{\mathcal E_{\min}(L)}{s^2}
-            =\chi_{\min}(L)+\lambda L.
+ =\frac{\Omega(\Gamma_1+\Gamma_\phi)}{3\operatorname{Var}(\delta)} .
  \label{eq:normalized-error}
 \end{equation}
-Here $\Gamma_\phi$ includes only Markovian pure dephasing, with
-quasistatic broadening accounted for in $\sigma_\delta^2$.
-In the plane with coordinates $(T/T_\pi,\chi)$, lines of constant
-normalized error have slope $-\pi\lambda$. The lowest such line
-that meets the sensitivity curve does so at the optimal values of
-$T/T_\pi$.
+On $[D,L_*]$ let $q=(2\pi+\theta-L)/4$. The average sensitivity reduction
+per unit of extra time relative to the fastest pulse and the marginal
+reduction are, respectively,
+\begin{equation}
+ Q(L)=\frac{\chi_0-\chi_{\min}(\theta,L)}{L-\theta}\quad(L>\theta),
+ \qquad
+ p(L)=-\partial_L\chi_{\min}(\theta,L)=\frac{g_-(L)\cos q}{3},
+ \label{eq:noise-slopes}
+\end{equation}
+with derivatives taken from within this interval.
 
-We vary the duration along the optimal three-segment family,
-adjusting all three segments to preserve the nominal gate.
-Near the rectangular endpoint, a small increase $h>0$ in $L$ gives
-$\chi_{\min}(\pi+h)=2/3-h^2/12+O(h^4)$ by equation~\eqref{eq:main}.
-The added dissipative loss $\kappa h$ exceeds the quadratic detuning
-gain for sufficiently small $h$, making the rectangular pulse a local
-minimum. At the fully compensated endpoint, shortening the pulse by
-$h=L_*-L\downarrow0$ gives
+\begin{corollary}
+\label{cor:optimal-duration}
+For $s^2,\kappa>0$, the equation $Q(L)=p(L)$ has a unique solution
+$L_c\in(D,L_*)$. Set $\lambda_c=p(L_c)$. The optimal durations are
 \begin{equation}
- \chi_{\min}(L_*-h)=\frac{h^2}{8}+O(h^3),
- \label{eq:near-robust}
+ \operatorname*{arg\,min}_{L\ge\theta} J(L)=
+ \begin{cases}
+  \{L_\lambda\}, & 0<\lambda<\lambda_c,\\
+  \{\theta,L_c\}, & \lambda=\lambda_c,\\
+  \{\theta\}, & \lambda>\lambda_c,
+ \end{cases}
+ \label{eq:optimal-duration}
 \end{equation}
-and hence
-\begin{equation}
- \mathcal E_{\min}(L_*-h)-\mathcal E_{\min}(L_*)
- =-\kappa h+\frac{s^2h^2}{8}+O(s^2h^3).
- \label{eq:compensation-cost}
-\end{equation}
-Here the dissipative saving is linear in $h$ and exceeds the detuning
-penalty for sufficiently small $h$. Thus for any $\kappa>0$, a slightly
-shorter pulse has lower leading-order gate error than short-CORPSE.
+where $L_\lambda$ is the unique solution of $p(L)=\lambda$ in $(L_c,L_*)$
+for $0<\lambda<\lambda_c$.
+\end{corollary}
 
-At an interior minimum, the marginal reduction in sensitivity
-balances the additional dissipative cost. With $a=(L-\pi)/4$,
-the stationary condition is
+\begin{proof}
+By equation~\eqref{eq:main}, the fastest pulse dominates all $\theta<L<D$,
+and the first cancellation dominates all $L>L_*$. For $D\le L\le L_*$
+with $L>\theta$, we have $J(L)-J(\theta)=(L-\theta)[\lambda-Q(L)]$.
+To maximize $Q$, put $z=\sin q$ and
+$\Delta(L)=\chi_{\min}(\theta,L)+(L-\theta)p(L)-\chi_0$. Then
 \begin{equation}
- J'(L)=\lambda-p(a)=0,\qquad
- p(a)=\frac23(2\cos a-1)\sin a .
- \label{eq:working-point}
+ p'(L)=\frac{4z^2-Sz-2}{6},\qquad
+ \Delta'(L)=(L-\theta)p'(L),\qquad
+ Q'(L)=\frac{\Delta(L)}{(L-\theta)^2}.
+ \label{eq:noise-derivatives}
 \end{equation}
-The function $p$ increases from zero to its maximum at
-$a_m=\arccos[(1+\sqrt{33})/8]$ and then decreases to zero at
-$\pi/3$. Only a crossing on the decreasing branch changes $J'$ from
-negative to positive. The candidates for the global minimum are
-therefore the rectangular endpoint and the larger root of
-$p(a)=\lambda$ when there are two roots. As $\lambda\to0^+$, this
-larger root approaches $\pi/3$. Expanding the stationary condition
-there gives a shortening $h=4\lambda+O(\lambda^2)$ from $L_*$.
+As $z$ decreases from $S$ to $S/2$, $p'$ decreases strictly from
+$(3S^2-2)/6$ to $-\cos^2 k/3$. Thus $p$ either decreases throughout
+or first increases and then decreases. For $\theta<\pi$,
+$\Delta(D)=(D-\theta)p(D)>0$. For $\theta=\pi$, $\Delta(D)=0$ and
+$\Delta$ initially increases. Since $\Delta(L_*)=-\chi_0<0$, the unique
+interior zero of $\Delta$ occurs at a point $L_c$ on the decreasing branch of $p$.
+Hence $Q$ attains its unique maximum at $L_c$, with
+$\lambda_c=Q(L_c)=p(L_c)$.
 
-At a stationary point the difference in normalized error relative
-to the rectangular pulse is
-\begin{equation}
- \Delta(a)=\chi_{\min}(\pi+4a)+4a p(a)-\frac23.
- \label{eq:stationary-gap}
-\end{equation}
-Since $\Delta'(a)=4a p'(a)$, this excess first increases from
-$\Delta(0)=0$ and then decreases to $\Delta(\pi/3)=-2/3$. Its unique
-zero on $(a_m,\pi/3)$, denoted by $a_c$, satisfies
-\begin{equation}
- a_c(2\cos a_c-1)\sin a_c=\cos a_c(1-\cos a_c).
- \label{eq:budget-transition}
-\end{equation}
-The corresponding noise ratio and duration are
-\begin{equation}
- \lambda_c=p(a_c)\simeq0.1763,\qquad
- L_c=\pi+4a_c\simeq2.047\pi .
- \label{eq:budget-critical}
-\end{equation}
-Figure~\ref{fig:optimal-duration}(a) shows how the optimal gate duration
-varies with the noise ratio $\lambda$. Panel (b) compares the detuning
-sensitivity frontier with a line of constant total error at $\lambda_c$.
-For $0<\lambda<\lambda_c$, the larger root of $p(a)=\lambda$
-gives the unique optimal duration. It decreases along the partially
-compensated branch as $\lambda$ increases. At $\lambda_c$, the partially
-compensated pulse of duration $L_c/\Omega$ and the rectangular pulse of
-duration $T_\pi$ are both optimal. Above $\lambda_c$, $T_\pi$ is the
-only optimal duration.
+This proves the last two cases of equation~\eqref{eq:optimal-duration}.
+Lowering $\lambda$ below $\lambda_c$ makes every $L<L_c$ strictly
+worse than $L_c$.
+On $[L_c,L_*]$, $J'=\lambda-p$ increases strictly from a negative
+value to a positive one, giving the unique minimum $L_\lambda$.
+\end{proof}
 
-At the threshold, the line through the rectangular endpoint is tangent
-to the sensitivity frontier at $L_c$. For $\pi<L<L_c$ the frontier lies
-above this line. Even the best waveform at each such duration reduces
-the detuning loss by less than the added dissipative loss, so the
-optimal duration skips the entire interval. Once $L$ is chosen, set
-$a=(L-\pi)/4$ and apply the three segments along $(+x,-x,+x)$ for
-times $(a,\pi+2a,a)/\Omega$.
+For $0<\lambda<\lambda_c$, the partially compensated pulse in
+table~\ref{tab:pulses} outperforms both the fastest pulse and full
+first-order cancellation. Near $L_*$, shortening the pulse saves
+dissipation to first order while the sensitivity increases only
+quadratically.
+
+For $X_{\pi/2}$, figure~\ref{fig:optimal-duration}(a) shows that as
+$\lambda$ increases to $\lambda_c\simeq0.07072$, the optimal duration
+decreases toward $T_c=L_c/\Omega\simeq1.960T_\pi$. At the threshold
+$T_c$ and $0.5T_\pi$ tie. Above it only $0.5T_\pi$ is optimal. In
+panel~(b) the line of constant $J$ through the fastest pulse has slope $-\pi\lambda_c$ and
+is tangent to the sensitivity curve at $T_c$. The curve lies strictly
+above the line at every intermediate duration. This switch occurs even
+for $\theta=\pi$, where the fixed-duration minimum is continuous and
+$(\lambda_c,T_c/T_\pi)\simeq(0.17626,2.047)$.
 
 \begin{figure}[!htb]
 \centering
@@ -960,184 +912,102 @@ times $(a,\pi+2a,a)/\Omega$.
 \caption{\optimaldurationcaption}
 \label{fig:optimal-duration}
 \end{figure}
-\FloatBarrier
 
-Figure~\ref{fig:optimal-budget} compares the minimum normalized
-error with those of the two endpoint pulses. Denote the smaller
-endpoint error by $B(\lambda)$ and the fractional reduction from
-optimizing the duration by $G(\lambda)$,
-\begin{equation}
- \begin{aligned}
- B(\lambda)&=\min\left\{\frac23+\pi\lambda,L_*\lambda\right\},\\
- G(\lambda)&=1-\frac{\min_{\pi\le L\le L_*}J(L)}{B(\lambda)}.
- \end{aligned}
- \label{eq:relative-gain}
-\end{equation}
-The endpoint errors coincide at $\lambda_0=1/(2\pi)$, where both
-equal $7/6$. For each fixed interior duration, $J(L)/B(\lambda)$
-decreases strictly up to $\lambda_0$, since $B=L_*\lambda$ there
-and $\chi_{\min}(L)>0$. Above $\lambda_0$ the ratio increases
-strictly, since $B=2/3+\pi\lambda$, $L>\pi$, and
-$\chi_{\min}(L)<2/3$. At $\lambda_0$, slightly shortening the fully
-compensated pulse lowers the error below that of either endpoint, so
-$G(\lambda_0)>0$. At any other ratio with positive gain, the
-minimizing duration is interior. At this duration, $J(L)/B(\lambda)$ is strictly lower
-at $\lambda_0$, so optimizing there gives a strictly greater gain.
-Thus $G$ has a unique global maximum,
-\begin{equation}
- G(\lambda_0)\simeq4.91\%,\qquad
- L_{\rm opt}(\lambda_0)\simeq2.08\pi .
- \label{eq:maximum-gain}
-\end{equation}
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=.72\linewidth]{optimal_budget.pdf}
-\caption{\optimalbudgetcaption}
-\label{fig:optimal-budget}
-\end{figure}
-\FloatBarrier
-
-To examine how higher-order terms affect pulse selection, we computed
-the full Bloch channel for Gaussian quasistatic detuning with $s=0.03$,
-$\Gamma_1=0$ and $\Gamma_\phi/\Omega=3\lambda s^2$. At $\lambda_0$,
-the pulse selected at leading order has an average gate infidelity of
-$1.00\times10^{-3}$, $4.64\%$ below that of the better endpoint pulse.
-
-Figure~\ref{fig:fullchannel} shows how the average gate infidelity
-varies with duration within the three-segment family. As the relative
-cost of dissipation increases, the two minima exchange order and the
-optimal duration jumps from about $2.044T_\pi$ to $T_\pi$. The minima
-are equal at $\lambda_c^{\rm full}\simeq0.1754$, slightly below the
-leading-order threshold $\lambda_c\simeq0.1763$. Between these two
-thresholds, the leading-order theory selects a partially compensated
-pulse. Including higher-order terms changes the infidelity only
-slightly, yet makes the rectangular pulse optimal.
-
-\begin{center}
-\begin{minipage}{\linewidth}
-\centering
-\includegraphics[width=\linewidth]{frontier_full_channel.pdf}
-\captionof{figure}{\fullchannelcaption}
-\label{fig:fullchannel}
-\end{minipage}
-\end{center}
+At order $\eta^2$ with detuning alone, every pulse that cancels the first-order response
+is optimal, at any $L\ge L_*$. With dissipation alone, only $L=\theta$
+is optimal. If both strengths vanish, all feasible pulses tie.
+Higher-order terms can shift the threshold at finite noise.
 
 \section{Discussion}
 \label{sec:discussion}
 
-Of the three pulses compared in section~\ref{sec:model}, the
-two-segment pulse gives the highest probability of basis-state
-inversion at small detuning. Its effect on a superposition can be
-tested by measuring the transfer probability from $|{+}y\rangle$ to
-$|{-}y\rangle$ as well as that from $|0\rangle$ to $|1\rangle$,
-where $|\pm y\rangle=(|0\rangle\pm i|1\rangle)/\sqrt2$.
-For a pure input state $|\psi\rangle$ with Bloch vector $\mathbf p$,
-the state infidelity relative to the ideal output is
+A useful benchmark for pulse calibration is the difference
+$\chi[u]-\chi_{\min}(\theta,\Omega T)$. For an exact nominal gate it gives the
+largest possible reduction in sensitivity by reshaping a pulse at the same
+duration and peak drive limit. An experiment can estimate $\chi[u]$ by preparing
+the six Pauli eigenstates and averaging the infidelities of their outputs
+relative to the respective ideal outputs~\cite{bowdrey2002}. Let this mean be
+$E(f)$ at an imposed detuning $f=\delta/\Omega$. After calibrating the resonant
+gate, apply opposite offsets during the gate and fit
 \begin{equation}
- 1-|\langle\psi|V_f|\psi\rangle|^2
- =|\mathbf b|^2-(\mathbf b\cdot\mathbf p)^2
- =\frac{f^2}{4}|\Rvec\times\mathbf p|^2+O(f^3).
- \label{eq:state-sensitivity}
+ \frac{E(f)+E(-f)}{2}-E(0)=\chi[u]f^2+O(f^4).
+ \label{eq:even-fit}
 \end{equation}
-Table~\ref{tab:state-sensitivity} gives the predictions for both
-measurements. The residual of the two-segment inversion pulse points
-along $z$. To first order, detuning adds only an overall phase to the
-transferred basis state but changes the relative phase of the
-superposition. The quadratic error absent in basis-state inversion
-therefore reappears for the superposition. By
-equation~\eqref{eq:population-phase}, this phase error gives the
-two-segment pulse the same gate sensitivity as the Levitt pulse,
-about $5.83$ times that of the optimal three-segment pulse.
+The fitted coefficient can be compared directly with the unitary bound when other
+errors have negligible effect on the curvature. The coefficient can exceed one
+because it multiplies $f^2$ in the infidelity.
 
-\begin{table}[!htb]
-\centering
-\caption{Predicted coefficients of $f^2$ in the state infidelities for
-two input states, together with the gate sensitivity $\chi$, at
-$T=2T_\pi$ and peak drive amplitude $\Omega$. The arrows indicate
-the ideal state transfers.}
-\label{tab:state-sensitivity}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-Pulse & Residual $\Rvec$ & $|0\rangle\to|1\rangle$ &
-$|{+}y\rangle\to|{-}y\rangle$ & $\chi$ \\
-\midrule
-Two-segment inversion & $-2\ez$ & $0$ & $1$ & $2/3$ \\
-Levitt & $2\mathbf e_y$ & $1$ & $0$ & $2/3$ \\
-Optimal three-segment & $(2-2\sqrt2)\mathbf e_y$ & $3-2\sqrt2$ &
-$0$ & $(2\sqrt2-2)^2/6$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
+Consider $T_\pi=100$~ns and a $90^\circ$ rotation about $x$ in a $150$~ns window.
+At the same peak amplitude, a three-segment pulse with angles
+$(-45^\circ,180^\circ,-45^\circ)$ uses $25$, $100$ and $25$~ns, whereas a single
+$-270^\circ$ pulse fills the entire window. Both implement the same nominal gate.
+Let $\phi(t)$ denote the accumulated signed angle. Integrating
+$\nvec(t)=(0,\sin\phi(t),\cos\phi(t))$ over dimensionless time gives
+\begin{equation}
+ \Rvec=(0,r,r),\qquad
+ r=\begin{cases}
+  2\sqrt2-1,&(-45^\circ,180^\circ,-45^\circ),\\
+  -1,&-270^\circ .
+ \end{cases}
+ \label{eq:measurement}
+\end{equation}
+The predicted sensitivities $r^2/3$ differ by a factor of $9-4\sqrt2$. Their
+opposite linear responses offer a simpler diagnostic. For input $|{+}x\rangle$,
+the error propagator maps $\mathbf e_x$ to $(1,fR_z,-fR_y)+O(f^2)$. Applying the
+nominal rotation to this vector gives the actual output. With $+\delta\sigma_z/2$
+in the Hamiltonian, direct measurement of $Z=P_0-P_1$ without an inverse gate
+yields
+\begin{equation}
+ \frac{Z(f)-Z(-f)}{2f}=R_z+O(f^2)=r+O(f^2).
+ \label{eq:odd-readout}
+\end{equation}
 
-To determine how close a given waveform comes to the sensitivity
-bound, one can measure the average gate fidelity using the six
-eigenstates of the three Pauli operators. The mean fidelity of the
-six outputs relative to their ideal targets gives the average gate
-fidelity~\cite{bowdrey2002}. After calibrating the gate on resonance,
-one can apply small detunings in pairs $+f$ and $-f$ and fit the even
-part of the average gate infidelity. The coefficient of $f^2$
-estimates $\chi[u]$ if other errors have negligible effect on the
-curvature. At fixed drive limit and $T_\pi\le T\le7T_\pi/3$, the
-difference $\chi[u]-\chi_{\min}(\Omega T)$ is the largest reduction
-in sensitivity attainable by changing the waveform.
+Consider a third waveform. Apply the fastest $90^\circ$ pulse for $50$~ns and
+wait for $100$~ns under the same detuning. Free precession about $z$ leaves $Z$
+unchanged, yet the idle interval adds $\pi\mathbf e_y$ to $\Rvec$. The resulting
+sensitivity is $[1+(1+\pi)^2]/6\simeq3.02546$, compared with $1/3$ if the gate is
+assessed immediately after the first $50$~ns. The same $Z(f)$ thus accompanies two different gate sensitivities. The global bound also covers waveforms with idle
+intervals anywhere inside the gate.
 
-How much of this reduction is accessible depends on how accurately
-the drive can be implemented. At $T_\pi<T\le7T_\pi/3$, attaining the
-bound requires two instantaneous reversals of the drive direction.
-If the rate of change of the drive vector is bounded, the detuning
-error accumulated during each reversal depends on the switching
-waveform. The difference from the amplitude-only bound then gives an
-upper limit on the achievable reduction. Even with rapid switching,
-a common fractional amplitude error $\epsilon$ in the three segments
-changes the magnitude of the net rotation angle on resonance from
-$\pi$ to $(1+\epsilon)\pi$. The pulse family therefore cannot also
-cancel a common amplitude error.
+The performance gap in a continuous angle sweep has the same origin as the drop
+at fixed angle. For a continuous family of drives at a common duration,
+$U(L)R_x(\theta)^\dagger$ varies continuously and takes only the values $\pm I$.
+Its sign must stay fixed on a connected interval. For $\pi<L<2\pi$, a family that is optimal at every angle as $\theta$ increases
+to $\theta_c=2\pi-L$ must switch from $+R_x(\theta)$ to $-R_x(\theta)$ at
+$\theta_c$. The observable difference is in
+the detuning response of the paths, even though their resonant gates differ only
+by a global phase.
 
-Allowing the duration to vary also offers a way to reduce
-decoherence. At a fixed Rabi frequency, the standard CORPSE sequence
-used in the caesium experiment~\cite{rakreungdet2009} takes
-$13T_\pi/3$, whereas short-CORPSE achieves first-order cancellation
-in $7T_\pi/3$. Accepting a small residual response can lower the
-leading-order gate error further. Near complete cancellation,
-shortening the pulse reduces the dissipative loss linearly in the
-time saved, while the detuning loss grows only quadratically.
-
-How far to shorten the pulse depends on the experimental objective.
-The shortest pulse that halves the rectangular pulse's sensitivity
-lasts approximately $1.70T_\pi$. This duration lies inside the
-interval skipped by the optimal duration in
-figure~\ref{fig:optimal-duration}(a), so it never minimizes the
-leading-order gate error for $\lambda>0$. Conversely, comparing
-only the rectangular pulse and short-CORPSE can lead one to abandon
-compensation too soon. For $\lambda_0<\lambda<\lambda_c$, the
-rectangular pulse already has a lower leading-order error than
-short-CORPSE, yet partial compensation still outperforms both.
-Near $\lambda_c$, the minimum error varies continuously despite the
-jump in optimal duration. A direct comparison of the rectangular pulse
-with the predicted partially compensated pulse can then resolve
-whether higher-order effects change their ranking.
+Additional hardware constraints can reduce the attainable improvement. Up to and
+including the first cancellation, an optimal pulse with three nonzero segments
+requires two instantaneous reversals. A bound
+on the rate of change of the drive still leaves our lower bound valid, but can
+preclude equality. Likewise a common fractional amplitude error multiplies the
+net signed angle $\theta$ or $\theta-2\pi$ by the same factor as each segment.
+These pulses do not cancel that error. The sensitivity bound concerns the local
+response to detuning at an exact nominal gate. At finite detuning, higher orders
+can change the ranking of pulses.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have determined the exact minimum detuning sensitivity of a full
-qubit $\pi$ gate at each duration $T_\pi\le T\le7T_\pi/3$ under a
-bound on the total transverse drive amplitude. Even with arbitrary
-amplitude and phase modulation, all attaining controls on this interval
-belong to the single-axis three-segment family connecting the rectangular
-pulse to short-CORPSE. In particular, short-CORPSE achieves
-first-order cancellation in $7T_\pi/3$, the shortest time allowed
-by the amplitude bound.
+For a transverse rotation through $0<\theta<\pi$, a waveform can improve on
+the shortest rectangular pulse only if $\Omega T>2\pi-\theta$. Up to that
+threshold, extending a prescribed duration initially increases the minimum
+detuning sensitivity, whereas extending a deadline leaves the best attainable
+sensitivity unchanged. At the threshold the reverse rotation becomes available
+and the fixed-duration minimum drops. For a $\pi$ rotation the two directions are
+available from the outset, and the drop disappears.
 
-In the joint weak-noise limit with symmetric quasistatic detuning
-and independent Markovian dissipation at drive-independent rates,
-partial compensation minimizes the leading-order average gate
-infidelity for $0<\lambda<\lambda_c$. As the relative cost of
-dissipation increases through $\lambda_c\simeq0.1763$, the optimal
-duration jumps from approximately $2.047T_\pi$ to $T_\pi$.
+At each duration through the first cancellation, the bound fixes the optimal
+pulse up to the sign choice for a $\pi$ gate. Arbitrary modulation of both
+transverse controls cannot outperform the single-axis solution. The first zero
+establishes short-CORPSE as the fastest first-order compensating pulse. For symmetric
+quasistatic detuning with finite fourth moment and independent weak Markovian
+dissipation with drive-independent rates, the same sensitivity curve selects the pulse duration that minimizes
+the leading error. Increasing the relative cost of dissipation switches this
+optimum from a partially compensated gate to the fastest gate, even for a $\pi$
+rotation.
 
 \ack{
 During the preparation of this work, the authors used OpenAI GPT-6.2 Astra to assist with
@@ -1150,6 +1020,137 @@ content as needed and take full responsibility for the content of the publicatio
 Writing -- original draft. \textbf{Yan Cen:} Writing -- review
 \& editing, Supervision.
 }
+
+\appendix
+
+\section{Integral estimate and equality for closed nominal evolution}
+\label{app:loop}
+
+We complete the proof of lemma~\ref{lem:loop}. First consider the case
+$r_->0$ in equation~\eqref{eq:loop-comparison}. Put $b=\cos r_-$,
+so $1-b^2=\mu^2$. Substituting $x=\cos y$ and then $x=b\sin w$ gives
+\begin{equation}
+ \begin{aligned}
+ \int_0^{\pi/2}H(y)\,\dd y
+ &=\int_0^b\frac{\sqrt{b^2-x^2}}{1-x^2}\,\dd x\\
+ &=\int_0^{\pi/2}\left(1-\frac{\mu^2}{1-b^2\sin^2w}\right)\dd w
+ =\frac{\pi}{2}(1-\mu).
+ \end{aligned}
+ \label{eq:loop-integral}
+\end{equation}
+In the last step, $p=\tan w$ converts the integral of the fraction
+to $\int_0^\infty\mu^2/(1+\mu^2p^2)\,\dd p=\pi\mu/2$.
+For $b=0$ the result follows directly from $H=0$. Thus the angular
+term in equation~\eqref{eq:loop-comparison} strictly exceeds the
+loss in the radial term,
+\begin{equation}
+ 2\int_0^{r_+}G(y)(1-H(y))\,\dd y
+ <2G(0)\int_0^{\pi/2}(1-H(y))\,\dd y=\pi\mu G(0).
+ \label{eq:loop-loss}
+\end{equation}
+Strictness holds already on $(0,r_-)$.
+
+Now suppose equality holds in equation~\eqref{eq:loop}. On each
+half, $r$ follows the triangular profile up to a shift, with
+$|r'|=1$ almost everywhere. Where $r>0$, write
+$\nvec=\vvec\cos r+\mathbf w\sin r$ with $\mathbf w$ a unit vector
+perpendicular to $\vvec$. It is locally absolutely continuous there.
+Since
+\begin{equation}
+ 1\ge|\nvec'|^2=(r')^2+\sin^2r\,|\mathbf w'|^2,
+ \label{eq:loop-radial}
+\end{equation}
+$\mathbf w$ is constant on each connected part where $r>0$.
+
+Let $r_0$ be the polar angle at both cuts. For $r_0>0$, the
+components perpendicular to $\vvec$ point in opposite directions
+at the two cuts, since $z_1$ agrees and $z_2$ changes sign.
+Thus if $r$ vanishes inside a half, the constant
+directions on the two sides of the zero are opposite. For $r_0=0$
+there is no interior zero. In either case, let $\tau_i\in[0,2d)$
+be the time of the peak on half $i$, and $\mathbf w_i$ its direction
+perpendicular to $\vvec$. Both halves admit the signed-angle form
+\begin{equation}
+ \rho_i(t)=d-|t-\tau_i|,\qquad
+ \nvec_i(t)=\vvec\cos\rho_i(t)+\mathbf w_i\sin\rho_i(t),
+ \quad 0\le t\le2d.
+ \label{eq:loop-signed}
+\end{equation}
+Here $r=|\rho_i|$, and $\rho_i(0)=-\rho_i(2d)=d-\tau_i$.
+Integrating on either side of $\tau_i$ gives
+\begin{equation}
+ \int_0^{2d}\mathbf w_i\sin\rho_i(t)\,\dd t
+ =2(\cos r_0-\cos d)\mathbf w_i.
+ \label{eq:loop-transverse}
+\end{equation}
+
+For $r_0<d$ the coefficient is positive. The two integrals perpendicular
+to $\vvec$ sum to zero, so $\mathbf w_2=-\mathbf w_1$. Continuity at the join then
+gives $\sin(d-\tau_1)=\sin(d-\tau_2)$. Sine is injective on
+$[-d,d]$, hence $\tau_1=\tau_2$. For $r_0=d$ the coefficient vanishes,
+but both peaks occur at local time zero. Continuity at the join
+now gives $-\mathbf w_1\sin d=\mathbf w_2\sin d$, again fixing
+$\mathbf w_2=-\mathbf w_1$ even for antipodal cuts at $d=\pi/2$.
+
+Relative to $\mathbf w_1$, the signed angles on the two halves are
+therefore $\rho_1$ and $-\rho_1$. Starting at a peak, the path goes
+from $d$ to $-d$ and back at unit speed. Conversely, integrating over
+these two traversals gives $\mathbf J=4\sin d\,\vvec$. The plane of
+the arc contains $\ez=\nvec(0)$, so its normal is a transverse drive
+axis. Full-amplitude rotations about this axis in opposite directions
+realize the two traversals. The net angle is zero, even under a cyclic
+shift of the pulse sequence, so $U(P)=+I$.
+
+\section{The projection bound for unequal endpoint distances}
+\label{app:scalar}
+
+\begin{lemma}
+\label{lem:long-balance}
+For $D\le L\le L_*$, use the notation of section~\ref{sec:long}.
+At fixed sum $2m$ of the endpoint angles, the function
+\begin{equation}
+ B(x)=A(c,m+x)+A(c,m-x),\qquad 0\le x\le M-m,
+ \label{eq:long-pair}
+\end{equation}
+is strictly increasing.
+\end{lemma}
+
+\begin{proof}
+The two affine bounds in equation~\eqref{eq:long-half} meet at
+$s=(c+\beta)/2$. If this exceeds $\pi$, the angular bound stays at
+$\pi$ for $c+\beta-2\pi$ units of time. Integrating yields
+\begin{equation}
+ A(c,\beta)=
+ \begin{cases}
+  2\sin\bigl((c+\beta)/2\bigr)-\sin\beta,& c+\beta\le2\pi,\\
+  2\pi-c-\beta-\sin\beta,& c+\beta>2\pi.
+ \end{cases}
+ \label{eq:long-integral}
+\end{equation}
+Since $c+m=2\pi-2q$, neither half has a plateau for $x\le2q$. Then
+\begin{equation}
+ \begin{aligned}
+ B(x)&=4\sin q\cos(x/2)-2S\cos x,\\
+ B'(x)&=2\sin(x/2)\bigl[2S\cos(x/2)-\sin q\bigr].
+ \end{aligned}
+ \label{eq:long-no-plateau}
+\end{equation}
+For $x>0$ this derivative is positive because $x\le M-m\le h\le\pi/2$
+and $\sin q\le S$.
+
+For $x>2q$ only the half with angle $m+x$ has a plateau. Now
+\begin{equation}
+ \begin{aligned}
+ B(x)&=2q-x+2\sin(q+x/2)-2S\cos x,\\
+ B'(x)&=-1+\cos(q+x/2)+2S\sin x\\
+ &\ge -1+\cos x+2\sin^2 x
+ =(1-\cos x)(1+2\cos x)>0.
+ \end{aligned}
+ \label{eq:long-plateau}
+\end{equation}
+Here $0<q+x/2<x\le h\le\pi/2$, so $\sin x\le S$. The two formulas
+agree at $x=2q$, proving strict increase throughout the stated interval.
+\end{proof}
 
 % 采用数字顺序引用，保留文献题名与DOI。
 \bibliographystyle{unsrtnat}
