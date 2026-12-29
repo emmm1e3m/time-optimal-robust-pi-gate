@@ -1,0 +1,61 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{figstyle.tex}
+
+% 两个分图使用相同的时间标记。曲线首点重合，只画一次。
+\newcommand{\forwardmark}[2]{\fill[blue] (#1,#2) circle (2pt);}
+\newcommand{\reversemark}[2]{\fill[rust] (#1,#2) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);}
+\begin{document}
+\begin{tikzpicture}[line cap=round,line join=round]
+  \node[title] at (0,2.50) {(a) \quad Two drives for a $90^\circ$ gate};
+  \node[title] at (6.86,2.50) {(b) \quad Unit-speed error curves};
+
+  \begin{scope}[shift={(1.09,0)},x=3.35cm,y=1.40cm]
+    \foreach \y in {-1,0,1}{
+      \draw[grid] (0,\y)--(1.52,\y);
+      \node[left=3pt] at (0,\y) {$\y$};}
+    \draw[axis] (0,1.29)--(0,-1.30)--(1.54,-1.30);
+    \foreach \t in {0,0.5,1,1.5}{
+      \draw[axis] (\t,-1.30)--++(0,-2.5pt) node[below] {$\t$};}
+    \node[rotate=90] at (-.275,0) {Drive $u_x(t)$};
+    \node[below=15pt] at (.75,-1.30) {Time $t/\pi$};
+
+    \draw[plotline,blue] (0,1)--(.5,1)--(.5,0)--(1.5,0);
+    \draw[plotline,rust] (0,-1)--(1.5,-1);
+    \foreach \t in {0,.25,...,1.5}{
+      \forwardmark{\t}{{\t<.5 ? 1 : 0}}
+      \reversemark{\t}{-1}}
+    \node[blue,above=3pt] at (.25,1) {$+90^\circ$};
+    \node[blue,above=3pt] at (1,0) {Drive off};
+    \node[rust,above=3pt] at (.75,-1) {$-270^\circ$};
+  \end{scope}
+
+  % 横、纵等比例，两个圆弧的半径均为一。虚线矢量从原点指向最终残差。
+  \begin{scope}[shift={(9.57,-.20)},x=1.14cm,y=1.14cm]
+    \draw[axis,arrow] (-2.32,0)--(4.52,0) node[right] {$r_y$};
+    \draw[axis,arrow] (0,-1.43)--(0,1.67) node[above] {$r_z$};
+    \draw[ref,blue,arrow,shorten >=2pt] (0,0)--({1+pi},1);
+    \draw[ref,rust,arrow,shorten >=2.5pt] (0,0)--(-1,-1);
+    \draw[plotline,blue] (0,0) arc[start angle=180,end angle=90,radius=1]--({1+pi},1);
+    \draw[plotline,rust] (0,0) arc[start angle=0,end angle=270,radius=1];
+    % 在同一时刻画出实际的单位切向量，不对其长度放缩。
+    \foreach \sign in {-1,1}{
+      \draw[gold,thick,arrow] ({\sign*(1-cos(45))},{sin(45)})--({\sign},{sqrt(2)});
+      \node[gold,above=1pt] at ({1.12*\sign},{sqrt(2)}) {$\mathbf n(\pi/4)$};}
+    \draw[plotline,blue,arrow] (1.96,1)--(2.35,1);
+    \draw[plotline,rust,arrow] ({-1+cos(190)},{sin(190)}) arc[start angle=190,end angle=214,radius=1];
+    \foreach \a in {45,90,...,270}{\reversemark{{cos(\a)-1}}{{sin(\a)}}}
+    \forwardmark{{1-cos(45)}}{{sin(45)}}
+    \foreach \j in {0,...,4}{\forwardmark{{1+\j*pi/4}}{1}}
+    \fill[ink] (0,0) circle (2.3pt);
+    \node[below right=1pt] at (0,0) {$\mathbf r(0)$};
+    \node[blue,above=1pt] at (1.51,.365) {$\mathbf R$};
+    \node[rust] at (-.84,-.425) {$\mathbf R$};
+    \node[blue,above=3pt] at (3.17,1) {Drive off};
+    \node[blue] at (3.45,.37) {$\chi\simeq3.025$};
+    \node[rust,below=4pt] at (-1,-1) {$\chi=1/3$};
+    \node[anchor=west] at (.87,-.59) {$\mathbf r'(t)=\mathbf n(t),\quad |\mathbf n(t)|=1$};
+    \node[anchor=west] at (.87,-1.08) {Marker spacing $\Delta t=\pi/4$};
+    \node[anchor=west] at (.87,-1.57) {Arc length $L=3\pi/2$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,28 +1,31 @@
-# Minimum detuning sensitivity of transverse qubit rotations at fixed duration
+# Limits on gate duration and detuning sensitivity for qubit rotations
 
 **Tingyu Zhang and Yan Cen** · Department of Physics, Fudan University
 
 - [English manuscript (PDF)](paper/manuscript.pdf) · [LaTeX source](paper/manuscript.tex)
 - [中文论文（PDF）](paper/manuscript_zh.pdf) · [LaTeX 源码](paper/manuscript_zh.tex)
-- [Figures](paper/assets/) · [Figure captions](paper/figure_captions.tex) · [Bibliography](paper/references.bib)
+- [Figures](paper/assets/) · [TikZ sources](paper/figures/) · [Captions](paper/figure_captions.tex) · [Bibliography](paper/references.bib)
 
-How small can the quadratic detuning error of a qubit gate be at a prescribed
-duration? The paper gives the exact minimum for rotations about any transverse
-axis under a bound on the total drive amplitude. It characterizes all optimal
-pulses up to and including the first cancellation of the linear response.
+With a bound on the total transverse drive amplitude, the shortest π gate
+that cancels the linear response to static detuning takes 7/3 times as long
+as the fastest resonant π pulse. The short-CORPSE sequence attains the bound.
+For every target angle the paper gives the minimum sensitivity at each
+feasible duration and characterizes all optimal pulses up to and including
+the shortest duration for full first-order compensation.
 
 For a 90° gate, the minimum sensitivity increases until a reverse 270° pulse
 becomes possible. It then drops to the sensitivity of the fastest pulse. If
 the gate may finish early, the same time interval gives a plateau. The paper
 also derives a sharp sensitivity gap for continuous angle sweeps at a common
-duration and the optimal duration in the presence of weak dissipation.
+duration and the gate duration that minimizes the leading error in the
+joint limit of weak quasistatic detuning and weak Markovian dissipation.
 
 ## Reproduce the manuscripts
 
 Use a TeX distribution with latexmk, pdfLaTeX, XeLaTeX, BibTeX, natbib, Latin
-Modern, booktabs, capt-of, placeins, microtype and ctex. The IOP document class,
-bibliography style and three PDF figures are included. Run these commands from
-the repository root.
+Modern, booktabs, amsthm, xpatch, enumitem, placeins, microtype and ctex.
+The IOP document class, bibliography style and five PDF figures are included.
+Run these commands from the repository root.
 
 ```sh
 cd paper
@@ -32,16 +35,22 @@ latexmk -xelatex manuscript_zh.tex
 
 ## Redraw the figures
 
-Both manuscripts use the same figures. The scripts evaluate the formulas in
-the paper directly. The first draws the two projection geometries in figure 2.
-The second plots the fixed-duration and deadline bounds in figure 1 and solves
-for the transition in optimal duration in figure 3. Run from the repository root.
+Both manuscripts use the same vector figures. With a recent LaTeX distribution,
+TikZ and the standalone class, run the following commands from the repository
+root. Then rebuild both manuscripts.
 
 ```sh
-python -m pip install -r requirements.txt
-python paper/build_figure.py
-python paper/plot_frontier_figures.py
+cd paper/figures
+pdflatex -output-directory=../assets detuning_frontier.tex
+pdflatex -output-directory=../assets unit_speed.tex
+pdflatex -output-directory=../assets residual_geometry.tex
+pdflatex -output-directory=../assets pareto.tex
+pdflatex -output-directory=../assets optimal_duration.tex
 ```
+
+The shared file `figstyle.tex` sets the palette and computes the threshold
+for full compensation at 90°. Figure 5 solves the tangency condition by
+bisection. PNG previews are optional and can be rendered from the PDFs.
 
 The [original research archive, v1.0.0](https://doi.org/10.5281/zenodo.24154006)
 accompanies the earlier manuscript on π gates.

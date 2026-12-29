@@ -1,0 +1,78 @@
+% 两幅图共用时间尺度。横轴坐标是 T/Tπ，右图的纵坐标是 θ/π。
+\documentclass[tikz,border=3pt]{standalone}
+\input{figstyle.tex}
+\begin{document}
+\begin{tikzpicture}[line cap=round,line join=round]
+  \def\tmax{2.65}
+  \def\timeaxis#1{%
+    \draw[axis] (0,0) -- (\tmax,0);
+    \foreach \t in {0,0.5,1,1.5,2,2.5}{
+      \draw[axis] (\t,0) -- ++(0,-2.7pt) node[below=1pt] {$\t$};}
+    \node[below=16pt] at (1.325,0) {#1 $T/T_\pi$};}
+  % 相同的形状在两图中指向相同的时刻。
+  \def\thresholds#1#2{%
+    \begin{scope}[fill=ink,draw=white,line width=.5pt]
+      \draw[fill] (.5,#1) ++(-2.65pt,-2.65pt) rectangle ++(5.3pt,5.3pt);
+      \draw[fill] (1.5,#1) circle (2.8pt);
+      \draw[fill] (\tstar,#2) ++(0,3.6pt) -- ++(3.45pt,-6.0pt)
+        -- ++(-6.9pt,0) -- cycle;
+    \end{scope}}
+  \begin{scope}[x=2.34cm,y=4.55cm]
+    \node[title] at (-.36,1.10) {(a)\quad Fixed duration and deadline, $90^\circ$};
+    \timeaxis{Time}
+    \draw[axis] (0,0) -- (0,1);
+    % 纵坐标从 −0.09 到 1.21，网格线按灵敏度的实际数值绘制。
+    \begin{scope}[shift={(0,{.09/1.30})},y=3.5cm]
+      \foreach \y in {0,1/3,2/3,1}{
+        \draw[grid] (0,\y) -- (\tmax,\y);
+        \node[left=2pt] at (0,\y) {$\y$};}
+      \node[rotate=90] at (-.454,.56) {Minimum sensitivity $\chi$};
+      % 分开绘制跳点两侧。期限约束只在上升支对应的区间内改变最优值。
+      \draw[plotline,blue] plot[domain=.5:1.5,samples=121]
+        (\x,{(4*sin((\x+.5)*45)-sqrt(2))^2/6});
+      \draw[plotline,blue] plot[domain=1.5:\tstar,samples=91]
+        (\x,{(4*sin((2.5-\x)*45)-sqrt(2))^2/6}) -- (\tmax,0);
+      \draw[plotline,rust,dash pattern=on 4pt off 3pt] (.5,1/3) -- (1.5,1/3);
+      \draw[blue,line width=1.1pt,fill=white] (1.5,{(4-sqrt(2))^2/6})
+        circle (2.4pt) node[right=3pt,text=blue] {$1.114$};
+      \thresholds{1/3}{0}
+      \node[text=blue] at (.57,1.11) {Fixed duration};
+      \node[text=rust,above=1pt] at (1.11,1/3) {By deadline};
+      \node[below=3pt] at (.5,1/3) {$T_{\rm fast}$};
+      \node[below=3pt] at (1.35,1/3) {$T_{\rm rev}$};
+      \node[above right=1pt] at (\tstar,0) {$T_*$};
+    \end{scope}
+  \end{scope}
+  \begin{scope}[shift={(7.81cm,0)},x=2.34cm,y=4.55cm]
+    \node[title] at (-.36,1.10) {(b)\quad Optimal pulses at fixed duration};
+    % 反三角函数的单位为度。将抵消边界两侧分区，θ=0 只取极限。
+    \def\cancellation{plot[variable=\u,domain=0:1,samples=121]
+      ({2+\u-asin(.5*sin(90*\u))/45},\u)}
+    \fill[axis!13] (0,0) -- (1,1) -- (0,1) -- cycle;
+    \fill[blue!9] (0,0) -- (1,1) -- (2,0) -- cycle;
+    \fill[rust!11] \cancellation -- (1,1) -- cycle;
+    \fill[gold!10] \cancellation -- (\tmax,1) -- (\tmax,0) -- cycle;
+    \draw[ref] (0,.5) -- (\tmax,.5);
+    \draw[plotline,ink] (0,0) -- (1,1) -- (2,0);
+    \draw[plotline,ink] \cancellation;
+    \timeaxis{Duration}
+    \draw[axis] (0,0) -- (0,1);
+    \foreach \a in {0,45,90,135,180}{
+      \draw[axis] (0,{\a/180}) -- ++(-2.7pt,0)
+        node[left=1pt] {$\a^\circ$};}
+    \node[rotate=90] at (-.49,.5) {Rotation angle $\theta$};
+    \thresholds{.5}{.5}
+    \foreach \t in {0,2}
+      \draw[ink,fill=white,line width=.9pt] (\t,0) circle (2.1pt);
+    \foreach \t in {1,7/3} \fill[ink] (\t,1) circle (2.1pt);
+    \node at (.407,.88) {Unreachable};
+    \node[text=blue] at (1,.27) {$(-,+,-)$};
+    \node[text=rust] at (1.67,.78) {$(+,-,+)$};
+    \node at (2.34,.27) {$\chi_{\min}=0$};
+    \node at (.39,.64) {$T_{\rm fast}$};
+    \node at (1.35,.38) {$T_{\rm rev}$};
+    \node at (2.25,.64) {$T_*$};
+    \node at (2.11,.945) {$7/3$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

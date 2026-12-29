@@ -1,38 +1,62 @@
 % 两版论文共用英文图注。
-\newcommand{\frontieronlycaption}{Minimum detuning sensitivity and the durations
-that set its limits under a transverse amplitude bound $\Omega$.
-(a) For a $90^\circ$ rotation, the minimum coefficient of $(\delta/\Omega)^2$
-in average gate infidelity at fixed duration (solid) drops at $1.5T_\pi$
-from the open-circle limit to the filled circle. Allowing early completion
-gives the dashed plateau, followed by the same decreasing curve.
-(b) The shortest gate, the first reverse rotation and the first
-cancellation occur at $T_{\rm fast}$, $T_{\rm rev}$ and $T_*$.
-Squares, filled circles and triangles mark these times for $90^\circ$
-in both panels. The first two times coincide only at $180^\circ$.
-Open circles in (b) denote limits as $\theta\downarrow0$.
-The time unit is $T_\pi=\pi/\Omega$.}
+\newcommand{\frontieronlycaption}{Detuning sensitivity and optimal pulse
+families under a peak drive constraint $\Omega$.
+(a) For a $90^\circ$ rotation the blue curve gives the minimum sensitivity
+at fixed duration. The orange dashed line gives the minimum by a deadline
+until the two curves coincide. Here $\chi$ is the coefficient of
+$(\delta/\Omega)^2$ in average gate infidelity and $T_\pi=\pi/\Omega$.
+(b) Gray denotes inaccessible gates. Blue and orange indicate the two
+sequences of drive signs, and yellow shading denotes full first-order compensation.
+All signs may also be reversed at $180^\circ$. Open circles in (b) denote
+limits as $\theta\downarrow0$. In both panels the square, filled circle
+and triangle mark the fastest pulse, the reverse pulse and short-CORPSE
+for $90^\circ$. The reverse pulse lowers the fixed-duration minimum
+from the open-circle limit to $1/3$ at $1.5T_\pi$.}
 
-\newcommand{\residualgeometrycaption}{Two projections that attain the
-residual bounds for a $90^\circ$ gate. The top panels show the detuning
-direction $\nvec$ on the same great circle in the $yz$ plane. Diamonds
-mark reversals, dots mark endpoints and arrows indicate traversal.
-The lower panels show the projection onto $\vvec$ versus dimensionless
-time. (a) The optimal pulse restricted to $+R_x(\pi/2)$ at $L=3\pi/2$
-traces the solid path. A return pulse (dashed) closes the nominal
-evolution at $P=2\pi$. The projection onto the arc midpoint integrates
-to $4-\sqrt2$ before the return and to $4$ with it.
-(b) At $L=2\pi$, the globally optimal pulse has equal endpoint distances
-$m=3\pi/4$ from the midpoint direction. Its integrated projection
-is $4\sin(\pi/8)-\sqrt2$.}
+\newcommand{\unitspeedcaption}{Unit-speed error curves for two implementations
+of the same $90^\circ$ gate.
+(a) A $+90^\circ$ pulse followed by a wait (blue circles) and a $-270^\circ$
+pulse (orange squares) both last $L=\Omega T=3\pi/2$.
+(b) Markers on the error curves $\rvec(t)$ are spaced by $\pi/4$ in
+dimensionless time $t=\Omega\tau$. Gold arrows show the unit tangents
+$\nvec(t)$ at $t=\pi/4$. Dashed arrows show the residuals $\Rvec=\rvec(L)$.
+The wait extends the blue path in a straight line, giving
+$\chi=|\Rvec|^2/6\simeq3.025$ compared with $1/3$ for the reverse pulse.}
 
-\newcommand{\optimaldurationcaption}{Choice of duration for a $90^\circ$
-gate in the joint weak-noise limit. (a) At the relative dissipation
-cost $\lambda_c\simeq0.07072$ the fastest pulse (square) and a partially
-compensated pulse (diamond) minimize the same leading error. The arrow
-at zero dissipation denotes all durations from the first cancellation
-(triangle) onward. (b) At $\lambda_c$ the dashed line of slope
-$-\pi\lambda_c$ gives the sensitivity needed to match the fastest pulse.
-It is tangent to the fixed-duration minimum (solid) at
-$T_c\simeq1.960T_\pi$. The inset resolves this tangency from the first
-zero at $T_*\simeq2.040T_\pi$. We solved $Q(L)=p(L)$ by
-bisection on $[D,L_*]$ in double precision.}
+\newcommand{\residualgeometrycaption}{Geometric bounds on the detuning
+residual of a $90^\circ$ gate.
+In (a) and (b), blue arrows trace the detuning direction $\nvec$ on the same
+great circle in the $yz$ plane. Dots mark endpoints, diamonds mark reversals
+and gold arrows show the projection direction $\vvec$.
+(a) For the positive endpoint at $L=3\pi/2$, the appended return
+(orange dashes, hollow arrow) retraces the central arc. Its contribution
+$\mathbf B$ gives $\Rvec+\mathbf B=4\vvec$ and $|\Rvec|=4-\sqrt2$.
+(b) At $L=2\pi$, both endpoints lie at angular distance $m$ from
+$\nvec(c)$, where $c=L/2$.
+(c) On either half of (b), the angular distance from $\nvec(c)$ at
+$t=c\pm s$ follows the lower envelope (blue) of $s$, $c-s+\beta$
+and $\pi$. Inactive portions are dashed. Reversing at $s=7\pi/8$
+on each half gives $|\Rvec|=4\sin(\pi/8)-\sqrt2$.}
+
+\newcommand{\paretocaption}{Pareto frontiers of gate duration and detuning
+sensitivity. Blue circles and the solid curve refer to a $90^\circ$ rotation,
+orange squares and the dashed curve to a $180^\circ$ rotation.
+Here $T_\pi=\pi/\Omega$ and $\chi$ is the coefficient of $(\delta/\Omega)^2$
+in average gate infidelity. For $90^\circ$, the fastest pulse is isolated.
+The reverse pulse (open circle) is excluded because it takes three times
+as long to reach the same sensitivity. For $180^\circ$, the frontier
+is continuous from the fastest pulse to full first-order compensation
+at $T_*=7T_\pi/3$.}
+
+\newcommand{\optimaldurationcaption}{Optimal duration of a $90^\circ$ gate
+in the joint weak-noise limit.
+(a) The blue and orange lines give the durations minimizing the normalized
+leading error $J=\chi_{\min}+\lambda\Omega T$ for partial compensation and the
+fastest pulse, respectively. Here $\lambda=\Omega(\Gamma_1+\Gamma_\phi)/[3\operatorname{Var}(\delta)]$ and $T_\pi=\pi/\Omega$.
+At zero dissipation the arrow denotes all durations from $T_*$ (triangle)
+onward. (b) At $\lambda_c$ the orange dashed line of slope $-\pi\lambda_c$
+gives the sensitivity needed to match the fastest pulse (square).
+It is tangent to the fixed-duration minimum (blue) at $T_c$ (diamond).
+As $\lambda$ increases through $\lambda_c\simeq0.071$, the optimal duration
+jumps from $T_c\simeq1.960T_\pi$ to $T_{\rm fast}=0.5T_\pi$.
+Only these two durations are optimal at the threshold.}

@@ -1,0 +1,68 @@
+% 中英文稿共用的排版、符号与图表。
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx,booktabs,enumitem,xpatch}
+\usepackage[section]{placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\graphicspath{{assets/}}
+
+% 避免公式导语在换页处只剩一行。
+\displaywidowpenalty=10000
+
+% 保留原刊文档类，去掉投稿稿中尚未确定的出版信息。
+\fancyhead{}
+\fancyhfoffset[L]{0pt}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\articletype}[1]{\noindent{\small\sffamily\MakeUppercase{#1}}\par\vspace{1em}}
+
+\theoremstyle{definition}
+\xpatchcmd{\proof}{\itshape}{\normalfont\bfseries}{}{\PackageError{shared}{Cannot style proof headings}{}}
+\setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.35em,parsep=0pt}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\nvec}{\mathbf n}
+\newcommand{\rvec}{\mathbf r}
+\newcommand{\Rvec}{\mathbf R}
+\newcommand{\vvec}{\mathbf v}
+\newcommand{\ez}{\mathbf e_z}
+\newcommand{\sigmavec}{\boldsymbol\sigma}
+
+% 标题显示附录前缀，正文交叉引用仅返回字母。
+\makeatletter
+\newcommand{\paperappendix}[1]{%
+  \appendix
+  \counterwithin*{equation}{section}%
+  \renewcommand{\theequation}{\thesection\arabic{equation}}%
+  \renewcommand{\theHequation}{app.\Alph{section}.\arabic{equation}}%
+  \renewcommand{\@seccntformat}[1]{%
+    \ifstrequal{##1}{section}{#1~\thesection.\enspace}{\csname the##1\endcsname\enspace}}}
+\makeatother
+
+\input{figure_captions.tex}
+\newcommand{\paperfigure}[4][\linewidth]{%
+  \begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=#1]{#2.pdf}
+    \caption{#3}\label{#4}
+  \end{figure}}
+\newcommand{\pulsetable}{%
+  \begin{table}[!htbp]
+    \centering
+    \caption{Optimal pulses for a rotation through $\theta$ at fixed duration.
+    The duration is $L=\Omega T$, with $D=2\pi-\theta$.
+    Each signed angle $\alpha$ denotes a full-amplitude pulse of duration
+    $|\alpha|/\Omega$ along the target axis with sign $\operatorname{sgn}\alpha$.
+    Zero angles are omitted. For $\theta=\pi$ the second row also allows
+    reversal of all three signs and the endpoint sign.
+    The two families reduce to rectangular pulses at $a=0$.
+    The second gives short-CORPSE at $L=L_*$.}
+    \label{tab:pulses}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+      \toprule
+      Duration & Parameter & Signed angles in time order & Endpoint\\
+      \midrule
+      $\theta\le L<D$ & $a=(L-\theta)/4$ & $(-a,\,\theta+2a,\,-a)$ & $+R_x(\theta)$\\
+      $D\le L\le L_*$ & $a=(L-D)/4$ & $(a,\,-D-2a,\,a)$ & $-R_x(\theta)$\\
+      \bottomrule
+    \end{tabular*}
+  \end{table}}

@@ -1,0 +1,87 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{figstyle.tex}
+
+% 两图共用视角，屏幕极角等于 135 度减去累计转角。
+\newcommand{\radiusN}{1.76}
+\newcommand{\turnmark}[1]{%
+  \draw[ink,fill=white,line width=.95pt,shift={#1}]
+    (0,3.15pt)--(3.15pt,0)--(0,-3.15pt)--(-3.15pt,0)--cycle;}
+\newcommand{\markEnd}[1]{\fill[ink] #1 circle (2.25pt);}
+\newcommand{\markEndpoints}{%
+  \markEnd{(135:\radiusN)}\markEnd{(45:\radiusN)}
+  \node[above left=1pt] at (135:\radiusN) {$\mathbf n(0)$};
+  \node[above right=1pt] at (45:\radiusN) {$\mathbf n(L)$};}
+% 同一圆弧上的反向行程完全重合。仅添加切向箭头尖，不重复描画箭杆。
+\newcommand{\headN}[4][2.9]{%
+  \fill[#4,shift={(#2:\radiusN)},rotate={#2+90*(#3)}]
+    (#1pt,0)--(-#1pt,2.1pt)--(-#1pt,-2.1pt)--cycle;}
+\begin{document}
+\begin{tikzpicture}[line cap=round,line join=round]
+  \node[title] at (0,3.31) {(a) \quad Appended return};
+  \node[title] at (4.96,3.31) {(b) \quad Midpoint projection};
+  \node[title] at (10.12,3.31) {(c) \quad Angular bounds};
+  \node at (2.30,2.78) {$U(L)=+R_x(\pi/2),\quad L=3\pi/2$};
+  \node at (7.36,2.78) {$U(L)=-R_x(\pi/2),\quad L=2\pi$};
+  \node at (12.67,2.78) {$c=\pi,\quad \beta=m=3\pi/4$};
+
+  \begin{scope}[shift={(2.30,0)}]
+    \draw[grid,semithick] (0,0) circle (\radiusN);
+    \draw[axis] (-\radiusN,0)--(\radiusN,0)
+       (0:.64) arc[start angle=0,end angle=180,radius=.64];
+    \foreach \a in {45,135}{\node at (\a:1.12) {$d$};}
+    \draw[plotline,blue] (180:\radiusN) arc[start angle=180,end angle=0,radius=\radiusN];
+    \draw[plotline,rust,dash pattern=on 3.1pt off 3.1pt] (45:\radiusN)
+      arc[start angle=45,end angle=135,radius=\radiusN];
+    \headN{148}{1}{blue}\headN{166}{-1}{blue}
+    \headN{65}{-1}{blue}\headN{32}{-1}{blue}\headN{14}{1}{blue}
+    % 回程的空心箭头和正向实心箭头在灰度下仍可区分。
+    \draw[rust,fill=white,line width=.9pt,shift={(115:\radiusN)},rotate=205]
+      (3.2pt,0)--(-3.2pt,2.5pt)--(-3.2pt,-2.5pt)--cycle;
+    \turnmark{(180:\radiusN)}\turnmark{(0:\radiusN)}
+    \markEndpoints
+    \draw[gold,plotline,arrow] (0,0)--(90:\radiusN);
+    \fill[ink] (0,0) circle (1.6pt);
+    \node[gold] at (0,2.12) {$\mathbf v=\mathbf B/|\mathbf B|$};
+    \node at (0,-.48) {$\mathbf n(P)=\mathbf n(0)$};
+    \node at (0,-.99) {$U(P)=+I$};
+    \node at (0,-2.12) {$P=2\pi,\quad d=P/4$};
+  \end{scope}
+
+  \begin{scope}[shift={(7.36,0)}]
+    \draw[grid,semithick] (0,0) circle (\radiusN);
+    \draw[axis] (135:\radiusN)--(0,0)--(45:\radiusN)
+      (135:.64) arc[start angle=135,end angle=405,radius=.64];
+    \foreach \a in {202.5,337.5}{\node at (\a:1.12) {$m$};}
+    \draw[plotline,blue] (112.5:\radiusN)
+      arc[start angle=112.5,end angle=427.5,radius=\radiusN];
+    \headN[2.0]{127.8}{-1}{blue}\headN[2.0]{120}{1}{blue}
+    \headN{203}{1}{blue}\headN{337}{1}{blue}
+    \headN[2.0]{52.2}{-1}{blue}\headN[2.0]{60}{1}{blue}
+    \turnmark{(112.5:\radiusN)}\turnmark{(67.5:\radiusN)}
+    \markEndpoints
+    \draw[gold,plotline,arrow] (0,0)--(270:\radiusN);
+    \fill[ink] (0,0) circle (1.6pt);
+    \node at (0,2.12) {$\beta_1=\beta_2=m=3\pi/4$};
+    \node[gold] at (0,-2.12) {$\mathbf v=\mathbf n(c)$};
+  \end{scope}
+
+  % 坐标均以 pi 为数值单位。两条斜线在 (7pi/8,7pi/8) 相交，常数界不取等。
+  \begin{scope}[shift={(11.02,-1.74)},x=3.72cm,y=2.22cm]
+    \draw[axis,arrow] (0,0)--(1.075,0) node[right] {$s$};
+    \draw[axis,arrow] (0,0)--(0,1.85);
+    \node[rotate=90] at (-.185,.92) {Angle (rad)};
+    \node[below left] at (0,0) {$0$};
+    \foreach \y/\txt in {.75/m,1/\pi}{
+      \draw[axis] (0,\y)--++(-2.4pt,0) node[left] {$\txt$};}
+    \draw[axis] (.875,0)--++(0,-2.4pt) node[below,xshift=-1pt] {$7\pi/8$};
+    \draw[axis] (1,0)--++(0,-2.4pt) node[below] {$\vphantom{7\pi/8}c$};
+    \draw[grid] (.875,0)--(.875,.875) (1,0)--(1,.75) (0,.75)--(1,.75);
+    \draw[ref,semithick] (0,1)--(1,1)
+      (0,1.75)--node[axis,above=1pt,sloped,pos=.35] {$c-s+\beta$} (.875,.875)
+      (.875,.875)--(1,1);
+    \draw[plotline,blue] (0,0)--node[blue,above=1pt,sloped] {$s$} (.875,.875)--(1,.75);
+    \turnmark{(.875,.875)}
+    \markEnd{(1,.75)}
+  \end{scope}
+\end{tikzpicture}
+\end{document}

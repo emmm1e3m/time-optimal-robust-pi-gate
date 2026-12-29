@@ -1,0 +1,16 @@
+% 共用的图形与数学字体、配色、线型。
+\usepackage{lmodern,amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns,backgrounds}
+\definecolor{ink}{HTML}{1F2833}
+\definecolor{blue}{HTML}{005F9E}
+\definecolor{rust}{HTML}{BE4708}
+\definecolor{gold}{HTML}{997000}
+\definecolor{axis}{HTML}{5C6770}
+\definecolor{grid}{HTML}{DCE2E6}
+\tikzset{every node/.style={font=\sffamily\small,inner sep=2pt,text=ink},
+  title/.style={anchor=west,font=\sffamily\bfseries},
+  plotline/.style={line width=1.25pt,line join=round},
+  ref/.style={thin,densely dashed,axis},
+  arrow/.style={-{Stealth[length=5pt,width=4pt]}}}
+% 图 1、4、5 共用 90° 门实现一阶完全补偿的最短时长，以 Tπ 为单位。
+\edef\tstar{\fpeval{2.5-4*asin(sqrt(2)/4)/pi}}

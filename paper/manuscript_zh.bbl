@@ -1,4 +1,4 @@
-\begin{thebibliography}{27}
+\begin{thebibliography}{28}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -20,16 +20,6 @@ H.~Ball, W.~D. Oliver, and M.~J. Biercuk.
 \newblock \emph{npj Quantum Inf.}, 2:\penalty0 16033, 2016.
 \newblock \doi{10.1038/npjqi.2016.33}.
 
-\bibitem[Huang et~al.(2026)Huang, Aggarwal, Zhu, Gaikwad, Niepce, Rommel,
-  Nylander, Osman, Bizn{\'a}rov{\'a}, Fadavi~Roudsari, Gu{\'e}rin, Paraoanu,
-  Frisk~Kockum, and Tancredi]{huang2026}
-T.~Huang, A.~Aggarwal, J.~Zhu, A.~Gaikwad, D.~Niepce, M.~Rommel, A.~Nylander,
-  A.~Osman, J.~Bizn{\'a}rov{\'a}, A.~Fadavi~Roudsari, S.~Gu{\'e}rin, G.~S.
-  Paraoanu, A.~Frisk~Kockum, and G.~Tancredi.
-\newblock {Optimal robust single-qubit gates in superconducting quantum
-  processors}, 2026.
-\newblock URL \url{https://arxiv.org/abs/2610.24212}.
-
 \bibitem[Cummins and Jones(2000)]{cummins2000}
 H.~K. Cummins and J.~A. Jones.
 \newblock {Use of composite rotations to correct systematic errors in NMR
@@ -43,6 +33,25 @@ H.~K. Cummins, G.~Llewellyn, and J.~A. Jones.
   rotations}.
 \newblock \emph{Phys. Rev. A}, 67:\penalty0 042308, 2003.
 \newblock \doi{10.1103/PhysRevA.67.042308}.
+
+\bibitem[Rakreungdet et~al.(2009)Rakreungdet, Lee, Lee, Mischuck, Montano, and
+  Jessen]{rakreungdet2009}
+W.~Rakreungdet, J.~H. Lee, K.~F. Lee, B.~E. Mischuck, E.~Montano, and P.~S.
+  Jessen.
+\newblock {Accurate microwave control and real-time diagnostics of neutral-atom
+  qubits}.
+\newblock \emph{Phys. Rev. A}, 79:\penalty0 022316, 2009.
+\newblock \doi{10.1103/PhysRevA.79.022316}.
+
+\bibitem[Huang et~al.(2026)Huang, Aggarwal, Zhu, Gaikwad, Niepce, Rommel,
+  Nylander, Osman, Bizn{\'a}rov{\'a}, Fadavi~Roudsari, Gu{\'e}rin, Paraoanu,
+  Frisk~Kockum, and Tancredi]{huang2026}
+T.~Huang, A.~Aggarwal, J.~Zhu, A.~Gaikwad, D.~Niepce, M.~Rommel, A.~Nylander,
+  A.~Osman, J.~Bizn{\'a}rov{\'a}, A.~Fadavi~Roudsari, S.~Gu{\'e}rin, G.~S.
+  Paraoanu, A.~Frisk~Kockum, and G.~Tancredi.
+\newblock {Optimal robust single-qubit gates in superconducting quantum
+  processors}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.24212}.
 
 \bibitem[Kukita et~al.(2022)Kukita, Kiya, and Kondo]{kukita2022}
 S.~Kukita, H.~Kiya, and Y.~Kondo.
@@ -76,6 +85,12 @@ X.~Cao, J.~Cui, M.~H. Yung, and R.-B. Wu.
 \newblock \emph{Phys. Rev. A}, 110:\penalty0 022603, 2024.
 \newblock \doi{10.1103/PhysRevA.110.022603}.
 
+\bibitem[Xue and Deng(2026)]{xue2026}
+H.~Xue and X.-H. Deng.
+\newblock {Robustness level sets for parametric quantum gate synthesis}.
+\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (4):\penalty0 04LT01, 2026.
+\newblock \doi{10.1088/2058-9565/aec190}.
+
 \bibitem[Zeng et~al.(2019)Zeng, Yang, Dzurak, and Barnes]{zeng2019}
 J.~Zeng, C.~H. Yang, A.~S. Dzurak, and E.~Barnes.
 \newblock {Geometric formalism for constructing arbitrary single-qubit
@@ -88,12 +103,6 @@ P.~M. Poggi, G.~De~Chiara, S.~Campbell, and A.~Kiely.
 \newblock {Universally Robust Quantum Control}.
 \newblock \emph{Phys. Rev. Lett.}, 132:\penalty0 193801, 2024.
 \newblock \doi{10.1103/PhysRevLett.132.193801}.
-
-\bibitem[Xue and Deng(2026)]{xue2026}
-H.~Xue and X.-H. Deng.
-\newblock {Robustness level sets for parametric quantum gate synthesis}.
-\newblock \emph{Quantum Sci. Technol.}, 11\penalty0 (4):\penalty0 04LT01, 2026.
-\newblock \doi{10.1088/2058-9565/aec190}.
 
 \bibitem[Abad et~al.(2022)Abad, Fern{\'a}ndez-Pend{\'a}s, Frisk~Kockum, and
   Johansson]{abad2022}

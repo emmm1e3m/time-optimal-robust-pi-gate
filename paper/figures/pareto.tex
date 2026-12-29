@@ -1,0 +1,34 @@
+% 前沿只记录实际门时长和门完成时的灵敏度。
+\documentclass[tikz,border=3pt]{standalone}
+\input{figstyle.tex}
+\begin{document}
+\begin{tikzpicture}[x=3.76cm,y=6.1cm,line cap=round]
+  \foreach \y in {0,1/3,2/3}{
+    \draw[grid] (.25,\y) -- (2.53,\y);
+    \node[left=2pt] at (.25,\y) {$\y$};}
+  \draw[axis] (.25,.76) -- (.25,-.102) -- (2.53,-.102);
+  \foreach \t in {0.5,1,1.5,2,2.5}{
+    \draw[axis] (\t,-.102) -- ++(0,-2.7pt) node[below=1pt] {$\t$};}
+  \node[below=16pt] at (1.39,-.102) {Duration $T/T_\pi$};
+  \node[rotate=90] at (-.04,.329) {Sensitivity $\chi$};
+  % 180° 时最快时刻与反向矩形脉冲时刻重合，下降支取闭区间。
+  \draw[plotline,rust,dash pattern=on 4pt off 2.6pt]
+    plot[domain=1:2.3333333333,samples=151] (\x,{(4*sin((3-\x)*45)-2)^2/6});
+  \foreach \t/\val in {1/{2/3},{7/3}/0}{
+    \fill[rust] (\t,\val) ++(-2.45pt,-2.45pt) rectangle ++(4.9pt,4.9pt);}
+  \node[text=rust,above=3pt] at (1,2/3) {Fastest};
+  \node[text=rust] at (1.70,.59) {$180^\circ$};
+  \node[text=rust] at (7/3,-.052) {$T_*$};
+  % 90° 的最快点孤立，反向矩形脉冲点被它支配。
+  \draw[plotline,blue] plot[domain=1.5:\tstar,samples=91]
+    (\x,{(4*sin((2.5-\x)*45)-sqrt(2))^2/6});
+  \fill[blue] (.5,1/3) circle (2.55pt) (\tstar,0) circle (2.55pt);
+  \draw[blue,line width=1.1pt,fill=white] (1.5,1/3) circle (2.4pt);
+  \node[text=blue,above=3pt] at (.5,1/3) {$90^\circ$};
+  \node[text=blue,below=3pt] at (.5,1/3) {Fastest};
+  \node[text=blue,above left=2pt] at (1.5,1/3) {Same $\chi$, slower};
+  \node[text=blue,below left=2pt] at (1.5,1/3) {$T_{\rm rev}$};
+  \node[text=blue] at (1.54,.127) {$90^\circ$};
+  \node[text=blue] at (\tstar,-.052) {$T_*$};
+\end{tikzpicture}
+\end{document}
