@@ -4,11 +4,10 @@
 \begin{document}
 \begin{tikzpicture}[line cap=round,line join=round]
   \def\tmax{2.65}
-  \def\timeaxis#1{%
-    \draw[axis] (0,0) -- (\tmax,0);
-    \foreach \t in {0,0.5,1,1.5,2,2.5}{
-      \draw[axis] (\t,0) -- ++(0,-2.7pt) node[below=1pt] {$\t$};}
-    \node[below=16pt] at (1.325,0) {#1 $T/T_\pi$};}
+  \def\timeaxis#1#2#3{%
+    \plotframe{0}{#2}{\tmax}{#3}
+    \foreach \t in {0,0.5,1,1.5,2,2.5}{\xtick{\t}{\t}}
+    \node[below=16pt] at (1.325,#2) {#1 $T/T_\pi$};}
   % 相同的形状在两图中指向相同的时刻。
   \def\thresholds#1#2{%
     \begin{scope}[fill=ink,draw=white,line width=.5pt]
@@ -19,18 +18,16 @@
     \end{scope}}
   \begin{scope}[x=2.34cm,y=4.55cm]
     \node[title] at (-.36,1.10) {(a)\quad Fixed duration and deadline, $90^\circ$};
-    \timeaxis{Time}
-    \draw[axis] (0,0) -- (0,1);
     % 纵坐标从 −0.09 到 1.21，网格线按灵敏度的实际数值绘制。
     \begin{scope}[shift={(0,{.09/1.30})},y=3.5cm]
-      \foreach \y in {0,1/3,2/3,1}{
-        \draw[grid] (0,\y) -- (\tmax,\y);
-        \node[left=2pt] at (0,\y) {$\y$};}
+      \foreach \y in {0,1/3,2/3,1}{\draw[grid] (0,\y) -- (\tmax,\y);}
+      \timeaxis{Time}{-.09}{1.21}
+      \foreach \y in {0,1/3,2/3,1}{\ytick{\y}{\y}}
       \node[rotate=90] at (-.454,.56) {Minimum sensitivity $\chi$};
       % 分开绘制跳点两侧。期限约束只在上升支对应的区间内改变最优值。
       \draw[plotline,blue] plot[domain=.5:1.5,samples=121]
         (\x,{(4*sin((\x+.5)*45)-sqrt(2))^2/6});
-      \draw[plotline,blue] plot[domain=1.5:\tstar,samples=91]
+      \draw[plotline,blue,line cap=butt] plot[domain=1.5:\tstar,samples=91]
         (\x,{(4*sin((2.5-\x)*45)-sqrt(2))^2/6}) -- (\tmax,0);
       \draw[plotline,rust,dash pattern=on 4pt off 3pt] (.5,1/3) -- (1.5,1/3);
       \draw[blue,line width=1.1pt,fill=white] (1.5,{(4-sqrt(2))^2/6})
@@ -53,13 +50,10 @@
     \fill[rust!11] \cancellation -- (1,1) -- cycle;
     \fill[gold!10] \cancellation -- (\tmax,1) -- (\tmax,0) -- cycle;
     \draw[ref] (0,.5) -- (\tmax,.5);
+    \timeaxis{Duration}{0}{1}
+    \foreach \a in {0,45,90,135,180}{\ytick{{\a/180}}{\a^\circ}}
     \draw[plotline,ink] (0,0) -- (1,1) -- (2,0);
     \draw[plotline,ink] \cancellation;
-    \timeaxis{Duration}
-    \draw[axis] (0,0) -- (0,1);
-    \foreach \a in {0,45,90,135,180}{
-      \draw[axis] (0,{\a/180}) -- ++(-2.7pt,0)
-        node[left=1pt] {$\a^\circ$};}
     \node[rotate=90] at (-.49,.5) {Rotation angle $\theta$};
     \thresholds{.5}{.5}
     \foreach \t in {0,2}
@@ -68,11 +62,11 @@
     \node at (.407,.88) {Unreachable};
     \node[text=blue] at (1,.27) {$(-,+,-)$};
     \node[text=rust] at (1.67,.78) {$(+,-,+)$};
-    \node at (2.34,.27) {$\chi_{\min}=0$};
+    \node at (2.335,.31) {$\chi_{\min}=0$};
     \node at (.39,.64) {$T_{\rm fast}$};
     \node at (1.35,.38) {$T_{\rm rev}$};
     \node at (2.25,.64) {$T_*$};
-    \node at (2.11,.945) {$7/3$};
+    \node at (2.075,.929) {$7/3$};
   \end{scope}
 \end{tikzpicture}
 \end{document}

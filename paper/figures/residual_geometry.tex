@@ -67,15 +67,15 @@
 
   % 坐标均以 pi 为数值单位。两条斜线在 (7pi/8,7pi/8) 相交，常数界不取等。
   \begin{scope}[shift={(11.02,-1.74)},x=3.72cm,y=2.22cm]
-    \draw[axis,arrow] (0,0)--(1.075,0) node[right] {$s$};
-    \draw[axis,arrow] (0,0)--(0,1.85);
-    \node[rotate=90] at (-.185,.92) {Angle (rad)};
-    \node[below left] at (0,0) {$0$};
-    \foreach \y/\txt in {.75/m,1/\pi}{
-      \draw[axis] (0,\y)--++(-2.4pt,0) node[left] {$\txt$};}
-    \draw[axis] (.875,0)--++(0,-2.4pt) node[below,xshift=-1pt] {$7\pi/8$};
-    \draw[axis] (1,0)--++(0,-2.4pt) node[below] {$\vphantom{7\pi/8}c$};
     \draw[grid] (.875,0)--(.875,.875) (1,0)--(1,.75) (0,.75)--(1,.75);
+    \plotframe{0}{0}{1.075}{1.85}
+    \ytick{.75}{m}
+    \ytick{1}{\pi}
+    \xtick[xshift=-1.5pt]{.875}{7\pi/8}
+    \xtick{1}{\vphantom{7\pi/8}c}
+    \node[below=3pt] at (0,0) {$\vphantom{7\pi/8}0$};
+    \node[right] at (1.075,0) {$s$};
+    \node[rotate=90] at (-.185,.925) {Angle (rad)};
     \draw[ref,semithick] (0,1)--(1,1)
       (0,1.75)--node[axis,above=1pt,sloped,pos=.35] {$c-s+\beta$} (.875,.875)
       (.875,.875)--(1,1);

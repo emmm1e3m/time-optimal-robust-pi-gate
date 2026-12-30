@@ -12,5 +12,15 @@
   plotline/.style={line width=1.25pt,line join=round},
   ref/.style={thin,densely dashed,axis},
   arrow/.style={-{Stealth[length=5pt,width=4pt]}}}
+% 定量图的边界按左、下、右、上给出。两侧刻度朝内，只在下方和左侧标数值。
+\newcommand{\plotframe}[4]{%
+  \def\plotleft{#1}\def\plotbottom{#2}\def\plotright{#3}\def\plottop{#4}%
+  \draw[axis,thin] (#1,#2) rectangle (#3,#4);}
+\newcommand{\xtick}[3][]{%
+  \draw[axis,thin] (#2,\plotbottom) -- ++(0,2.7pt) (#2,\plottop) -- ++(0,-2.7pt);
+  \node[below=3pt,#1] at (#2,\plotbottom) {$#3$};}
+\newcommand{\ytick}[3][]{%
+  \draw[axis,thin] (\plotleft,#2) -- ++(2.7pt,0) (\plotright,#2) -- ++(-2.7pt,0);
+  \node[left=2pt,#1] at (\plotleft,#2) {$#3$};}
 % 图 1、4、5 共用 90° 门实现一阶完全补偿的最短时长，以 Tπ 为单位。
 \edef\tstar{\fpeval{2.5-4*asin(sqrt(2)/4)/pi}}
